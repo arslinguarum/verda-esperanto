@@ -676,6 +676,7 @@ export const strings = {
   "Reread lesson": "Перечитать урок",
   "Continue lesson": "Продолжить урок",
   "Start lesson": "Начать урок",
+  Completed: "Пройден",
   "Course lessons": "Уроки",
   "Choose a unit": "Выбрать раздел",
   "Vocabulary review": "Повторение слов",

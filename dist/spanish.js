@@ -679,6 +679,7 @@ export const strings = {
   "Reread lesson": "Volver a leer",
   "Continue lesson": "Continuar lección",
   "Start lesson": "Empezar lección",
+  Completed: "Completada",
   "Course lessons": "Lecciones",
   "Choose a unit": "Elegir unidad",
   "Vocabulary review": "Repaso de vocabulario",
