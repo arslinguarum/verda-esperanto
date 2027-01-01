@@ -14,6 +14,8 @@ export function initialState() {
     activity: {},
     last: 0,
     contexts: {},
+    steps: {},
+    goals: {},
   };
 }
 // A learning lapse reappears after a minute. Graduated cards use whole days.

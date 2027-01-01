@@ -1,6 +1,7 @@
-import { validateState, download, parseBackup } from "./backup.js?v=mc4";
-import { wordsIn, words } from "./course.js?v=mc4";
-import { display, dictionaryLink, lemma } from "./lexicon.js?v=mc4";
+import { validateState, download, parseBackup, saveFile } from "./backup.js?v=mc5";
+import { wordsIn } from "./course.js?v=mc5";
+import { entryWords, formsOf, head } from "./families.js?v=mc5";
+import { display, dictionaryLink, isName, lemma } from "./lexicon.js?v=mc5";
 import {
   t,
   es,
@@ -8,11 +9,12 @@ import {
   grammar,
   glossary,
   lessons,
+  letters,
   matchesWord,
   searchText,
-} from "./language.js?v=mc4";
-import { practice, isCorrect, choiceOrder } from "./practice.js?v=mc4";
-import { createPlayer } from "./playback.js?v=mc4";
+} from "./language.js?v=mc5";
+import { practice, isCorrect, choiceOrder } from "./practice.js?v=mc5";
+import { createPlayer } from "./playback.js?v=mc5";
 import {
   initialState,
   newCard,
@@ -23,7 +25,7 @@ import {
   schedule,
   minute,
   day,
-} from "./study.js";
+} from "./study.js?v=mc5";
 
 const $ = (selector) => document.querySelector(selector);
 const main = $("main"),
@@ -50,25 +52,53 @@ const ratingNames = {
   Good: t("Good", "Bien"),
   Easy: t("Easy", "Fácil"),
 };
-const storageKey = "verda.v1";
+const storageKey = "verda.v1",
+  rescueKey = "verda.v1.rescue";
 let state = initialState(),
+  dirty = false,
+  canSave = true,
   toastTimer;
-function notify(message) {
+function notify(message, duration = 2400) {
   $("#toast").textContent = message;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => ($("#toast").textContent = ""), 2400);
+  toastTimer = setTimeout(() => ($("#toast").textContent = ""), duration);
 }
+function parseState(text) {
+  const data = validateState(JSON.parse(text));
+  for (const key of Object.keys(data.activity)) data.goals[key] ??= data.goal;
+  return data;
+}
+let saved = null;
 try {
-  const saved = localStorage.getItem(storageKey);
-  if (saved) state = validateState(JSON.parse(saved));
-  state.steps ??= {};
-  state.goals ??= {};
-  for (const key of Object.keys(state.activity))
-    state.goals[key] ??= state.goal;
+  saved = localStorage.getItem(storageKey);
+  if (saved) state = parseState(saved);
 } catch {
-  notify(t("Couldn’t load saved progress.", "No se pudo cargar el progreso."));
+  // Set unreadable progress aside before anything can overwrite it.
+  if (saved)
+    try {
+      const key = localStorage.getItem(rescueKey)
+        ? rescueKey + "." + Date.now()
+        : rescueKey;
+      localStorage.setItem(key, saved);
+    } catch {
+      canSave = false;
+    }
+  notify(
+    saved
+      ? t(
+          "Couldn’t load saved progress. A copy is in Backup and restore.",
+          "No se pudo cargar el progreso. Hay una copia en Copia de seguridad.",
+        )
+      : t(
+          "Storage unavailable. Progress will only last this session.",
+          "Sin almacenamiento. El progreso solo durará esta sesión.",
+        ),
+    8000,
+  );
 }
 function save() {
+  dirty = false;
+  if (!canSave) return;
   try {
     localStorage.setItem(storageKey, JSON.stringify(state));
   } catch {
@@ -78,6 +108,39 @@ function save() {
         "Sin almacenamiento. El progreso solo durará esta sesión.",
       ),
     );
+  }
+}
+// Everything except study time, which changes every few seconds.
+const content = ({ activity, goals, ...rest }) => JSON.stringify(rest);
+// Another tab may have saved newer progress. Adopt it and keep unsaved time.
+function syncFromStorage() {
+  let next;
+  try {
+    const text = localStorage.getItem(storageKey);
+    if (!text || !canSave) return;
+    next = parseState(text);
+  } catch {
+    return;
+  }
+  const key = dateKey(),
+    time = Math.max(next.activity[key] || 0, state.activity[key] || 0);
+  if (time) {
+    next.activity[key] = time;
+    next.goals[key] ??= next.goal;
+  }
+  const changed = content(next) !== content(state);
+  const newStep = next.steps[current] !== state.steps[current];
+  state = next;
+  if (!changed) return;
+  undo = null;
+  header();
+  if (page === "course") course();
+  if (page === "vocabulary") vocabulary();
+  if (page === "review") review();
+  if (page === "progress") progress();
+  if (page === "lesson") {
+    refreshSelection();
+    if (newStep) renderQuiz();
   }
 }
 let page,
@@ -106,7 +169,21 @@ const picture = (n) =>
 const link = (url, label) =>
   `<a class="external" href="${url}" target="_blank" rel="noreferrer">${label} ${icon("external-link", 14)}</a>`;
 const status = (w) =>
-  state.cards[w] ? "Learning" : state.known.includes(w) ? "Known" : "New";
+  state.cards[head(w)]
+    ? "Learning"
+    : state.known.includes(head(w))
+      ? "Known"
+      : "New";
+// Redrawing removes the focused button. Move focus to the first match left.
+function refocus(...selectors) {
+  for (const selector of selectors) {
+    const node = $(selector);
+    node?.focus({ preventScroll: true });
+    if (node && document.activeElement === node) return;
+  }
+}
+const grammarLink = (topic = "") =>
+  "https://lernu.net/gramatiko" + (topic && "/" + topic) + t("?hl=en", "?hl=es");
 const currentDue = () => dueWords(state.cards);
 const lessonIndex = (i) =>
   `${t("Unit", "Unidad")} ${Math.floor(i / 6) + 1} <span>•</span> ${t("Lesson", "Lección")} ${(i % 6) + 1}`;
@@ -198,13 +275,21 @@ function renderReader() {
  <div class="intro">${picture(lesson.image)}<div><small>${t("Lesson", "Lección")} ${(current % 6) + 1}</small><h1 lang="eo">${lesson.title}</h1><p>${lesson.subtitle}</p></div></div>
  <div class="tools">${click("listen:lesson" + current, icon("play", 15) + '<span class="idle">' + t("Listen", "Escuchar") + '</span><span class="busy">' + t("Stop", "Parar") + "</span>", "primary compact")}
  <select id="speed" aria-label="${t("Playback speed", "Velocidad de audio")}">${[0.65, 0.8, 1, 1.2].map((rate) => `<option value="${rate}" ${rate === state.speed ? "selected" : ""}>${rate}×</option>`).join("")}</select>
- ${click("translation", icon("languages", 18) + t("English", "Español"), "outline", t("Toggle all translations", "Mostrar u ocultar traducciones"))}</div>
+ ${click("translation", icon("languages", 18) + t("English", "Español"), "outline", t("English: toggle all translations", "Español: mostrar u ocultar traducciones"))}</div>
  <div class="legend"></div>
  <div class="passage">${lesson.sentences.map(([eo, en], n) => `<div class="line" data-row="${n}">${click("line:" + n, icon("volume-2", 17), "lineAction", t("Play line ", "Escuchar frase ") + (n + 1))}<div><div class="sentence" lang="eo">${eo.replace(/\p{L}+/gu, (token) => click("word:" + token.toLowerCase() + ":" + n, token, "token"))}</div><p class="meaning" hidden>${en}</p></div>${click("reveal:" + n, icon("languages", 17), "lineAction", t("Translate line ", "Traducir frase ") + (n + 1))}</div>`).join("")}</div>
- <div class="tip"><h3>${icon("lightbulb")}${t("Grammar note", "Gramática")}</h3><p>${lesson.tip}</p>${link("https://lernu.net/gramatiko/" + lesson.topic, "Lernu! · " + grammar[lesson.topic])}</div>
+ <div class="tip"><h3>${icon("lightbulb")}${t("Grammar note", "Gramática")}</h3><p>${lesson.tip}</p>${current === 0 ? letterTable() : ""}${link(grammarLink(lesson.topic), "Lernu! · " + grammar[lesson.topic])}</div>
  <div id="quiz" tabindex="-1"></div></article><aside><div class="box lookup"></div></aside></div>`;
   refreshSelection();
   renderQuiz();
+}
+function letterTable() {
+  return `<h3>${t("Esperanto letters", "Letras del esperanto")}</h3><ul class="letters">${letters
+    .map(
+      ([letter, sound, example]) =>
+        `<li><b lang="eo">${letter}</b><span>${sound}</span><span lang="eo">${example}</span>${click("listen:" + example, icon("volume-2"), "sound", t("Listen to ", "Escuchar ") + example)}</li>`,
+    )
+    .join("")}</ul>`;
 }
 function refreshSelection() {
   const unique = new Set();
@@ -215,7 +300,7 @@ function refreshSelection() {
       "selected",
       selected?.word === word && selected.line === Number(n),
     );
-    unique.add(word);
+    unique.add(head(word));
   }
   const group = ["New", "Learning", "Known"];
   $(".legend").innerHTML = group
@@ -330,6 +415,8 @@ document.addEventListener("keydown", (e) => {
     e.target.closest("input,select,summary")
   )
     return;
+  // Space keeps its usual job on a focused button or link.
+  if (e.code === "Space" && e.target.closest("button,a")) return;
   const action =
     e.code === "Space"
       ? "flip"
@@ -344,16 +431,19 @@ document.addEventListener("keydown", (e) => {
   }
 });
 function wordInfo(w) {
-  const saved = !!state.cards[w],
-    known = state.known.includes(w);
+  const h = head(w),
+    saved = !!state.cards[h],
+    known = state.known.includes(h),
+    forms = formsOf(w).map(display);
   return `<div class="definition"><small>${labels[status(w)]}</small><h2 lang="eo">${display(w)} ${listen(w)}</h2><p>${glossary[w]}</p>
  ${lemma(w) !== display(w) ? `<p class="muted">${t("Base form", "Forma base")} · ${lemma(w)}</p>` : ""}
- ${link(dictionaryLink(w), t("English Wiktionary", "Wikcionario en inglés"))}
+ ${forms.length > 1 ? `<p class="muted">${t("Forms in the course", "Formas en el curso")} · <span lang="eo">${forms.join(", ")}</span></p>` : ""}
+ ${isName(w) ? "" : link(dictionaryLink(w), t("English Wiktionary", "Wikcionario en inglés"))}
  <div class="stack">${click("card:" + w, icon(saved ? "minus" : "plus", 18) + (saved ? t("Remove from review", "Quitar del repaso") : t("Add to review", "Añadir al repaso")), saved ? "outline" : "primary")}
  ${click("known:" + w, icon(known ? "rotate-ccw" : "check", 18) + (known ? t("Mark as new", "Marcar como nueva") : t("Mark as known", "Marcar como aprendida")), "outline")}</div></div>`;
 }
 function sentenceFor(w) {
-  if (page === "lesson" && selected?.word === w)
+  if (page === "lesson" && selected && head(selected.word) === head(w))
     return lessons[current].sentences[selected.line];
   if (state.contexts[w]) {
     const [i, n] = state.contexts[w];
@@ -373,7 +463,7 @@ function wordModal(w) {
 function vocabulary() {
   main.innerHTML = `<div class="heading"><h1>${t("Vocabulary", "Vocabulario")}</h1><p>${t("Explore the course dictionary or choose words to review.", "Explora el diccionario o elige palabras para repasar.")}</p></div>
  <div class="box vocabulary"><label class="search">${icon("search")}<input type="search" aria-label="${t("Search words", "Buscar palabras")}" placeholder="${t("Search Esperanto or English…", "Buscar en esperanto, español o inglés…")}"></label>
- <div class="filters">${["All", "New", "Learning", "Known"].map((f) => click("filter:" + f, labels[f] + " · " + (f === "All" ? words.length : words.filter((w) => status(w) === f).length), f === filter ? "chosen" : "")).join("")}</div><div id="results"></div></div>`;
+ <div class="filters">${["All", "New", "Learning", "Known"].map((f) => click("filter:" + f, labels[f] + " · " + (f === "All" ? entryWords.length : entryWords.filter((w) => status(w) === f).length), f === filter ? "chosen" : "")).join("")}</div><div id="results"></div></div>`;
   $("input").value = query;
   $("input").oninput = (e) => {
     query = e.target.value;
@@ -383,10 +473,10 @@ function vocabulary() {
 }
 function showResults() {
   const search = query.trim().toLowerCase();
-  const filtered = words.filter(
+  const filtered = entryWords.filter(
     (w) =>
       (filter === "All" || status(w) === filter) &&
-      (matchesWord(w, search) ||
+      (formsOf(w).some((form) => matchesWord(form, search)) ||
         searchText(lemma(w)).includes(searchText(search))),
   );
   $("#results").innerHTML =
@@ -415,8 +505,9 @@ function flashFront(w) {
 }
 function flip() {
   const w = reviewWord;
+  if (!w) return;
   $("#reverse").innerHTML =
-    `<h2>${glossary[w]}</h2><p>${sentenceFor(w)[1]}</p><div class="ratings">${ratings
+    `<h2 tabindex="-1">${glossary[w]}</h2><p>${sentenceFor(w)[1]}</p><div class="ratings">${ratings
       .map((r) => {
         const { interval } = schedule(state.cards[w], r);
         return click(
@@ -426,6 +517,7 @@ function flip() {
         );
       })
       .join("")}</div>`;
+  refocus("#reverse h2");
 }
 function progress() {
   const total = Object.values(state.cards).reduce(
@@ -449,21 +541,34 @@ function progress() {
 function showModal(contents) {
   modal.innerHTML =
     click("close", icon("x"), "close subtle", t("Close", "Cerrar")) + contents;
+  const title = modal.querySelector("h2");
+  title.id = "dialogTitle";
+  modal.setAttribute("aria-labelledby", title.id);
   if (!modal.open) modal.showModal();
 }
 function sources() {
   showModal(`<h2>${t("Course resources", "Recursos del curso")}</h2>
  <p>${t("Verda’s original stories and exercises draw on these guides. Each lesson links to its grammar topic.", "Estas fuentes orientan los relatos y ejercicios de Verda. Cada lección enlaza con su tema de gramática.")}</p>
- <h3>${t("Grammar", "Gramática")}</h3>${link("https://lernu.net/gramatiko", "Lernu! · Esperanto grammar")}<p>${t("Bertilo Wennergren’s guide informs our lessons on pronunciation, endings, agreement and questions.", "La guía de Bertilo Wennergren fundamenta las lecciones de pronunciación, terminaciones, concordancia y preguntas.")}</p>
+ <h3>${t("Grammar", "Gramática")}</h3>${link(grammarLink(), "Lernu! · Esperanto grammar")}<p>${t("Bertilo Wennergren’s guide informs our lessons on pronunciation, endings, agreement and questions.", "La guía de Bertilo Wennergren fundamenta las lecciones de pronunciación, terminaciones, concordancia y preguntas.")}</p>
  <h3>${t("Reading", "Lectura")}</h3>${link("https://www.gutenberg.org/ebooks/7787", "A Complete Grammar of Esperanto")}<p>${t("Ivy Kellerman Reed’s graded readings inspired the descriptions of homes, gardens and everyday scenes.", "Las lecturas graduadas de Ivy Kellerman Reed inspiraron las descripciones de hogares, jardines y escenas cotidianas.")}</p>
  <h3>${t("Vocabulary", "Vocabulario")}</h3>${link("https://en.wiktionary.org/wiki/Appendix:Basic_Esperanto_glossary", "English Wiktionary · Basic Esperanto glossary")}<p>${t("Greetings and common phrases were checked against the glossary by Wiktionary contributors. See", "Los saludos y las expresiones frecuentes se contrastaron con el glosario de Wikcionario. Consulta")} ${link("https://creativecommons.org/licenses/by-sa/4.0/", "CC BY-SA 4.0")}. ${t("Each word has a dictionary lookup link.", "Cada palabra incluye un enlace al diccionario.")}</p>
  <h3>${t("Pronunciation", "Pronunciación")}</h3><p>${t("Voĉo reads the lessons and words using MC Speech, a Polish neural voice adapted for Esperanto. Some sounds, especially h and ĥ, may sound alike.", "Voĉo lee las lecciones y palabras con MC Speech, una voz neuronal polaca adaptada al esperanto. Algunos sonidos, en especial h y ĥ, pueden sonar parecidos.")}</p>`);
 }
 let pendingImport = null;
+function rescued() {
+  try {
+    return Object.keys(localStorage)
+      .filter((key) => key.startsWith(rescueKey))
+      .map((key) => localStorage.getItem(key));
+  } catch {
+    return [];
+  }
+}
 function backupPanel() {
   showModal(`<h2>${t("Your progress", "Tu progreso")}</h2><p>${t("Download your lessons, goals and scheduled reviews. To continue on another device, open Verda there and import the file.", "Descarga tus lecciones, metas y repasos programados. Para continuar en otro dispositivo, abre Verda allí e importa el archivo.")}</p>
  <div class="stack">${click("download", t("Download backup", "Descargar copia"), "primary")}
  ${click("chooseFile", t("Import backup", "Importar copia"), "outline")}</div>
+ ${rescued().length ? `<p>${t("Some saved progress couldn’t be loaded. Download the file to keep it.", "Una parte del progreso guardado no se pudo cargar. Descarga el archivo para conservarlo.")}</p>${click("rescue", t("Download unreadable progress", "Descargar progreso no cargado"), "outline")}` : ""}
  <input type="file" accept=".json,application/json" id="restore" hidden>
  <p id="fileError" role="alert"></p>`);
 }
@@ -493,14 +598,16 @@ function goal() {
     `<h2>${t("Daily goal", "Meta diaria")}</h2><p>${t("Choose how many minutes you want to spend studying each day.", "Elige cuántos minutos quieres estudiar al día.")}</p><div class="stack">${[5, 10, 15, 20, 30].map((n) => click("setGoal:" + n, n + t(" minutes", " minutos") + (n === state.goal ? " ✓" : ""), "outline " + (n === state.goal ? "chosen" : ""))).join("")}</div>`,
   );
 }
-function changeWord(w, action) {
+function changeWord(form, action) {
+  const w = head(form);
   const wasKnown = state.known.includes(w);
   state.known = state.known.filter((word) => word !== w);
   if (action === "card" && !state.cards[w]) {
     state.cards[w] = newCard();
-    if (selected?.word === w) state.contexts[w] = [current, selected.line];
+    if (selected && head(selected.word) === w) state.contexts[w] = [current, selected.line];
   } else {
     delete state.cards[w];
+    delete state.contexts[w];
     if (action === "known" && !wasKnown) state.known.push(w);
   }
   save();
@@ -508,6 +615,8 @@ function changeWord(w, action) {
   if (page === "lesson") refreshSelection();
   else vocabulary();
   if (modal.open) modal.close();
+  if (!document.activeElement || document.activeElement === document.body)
+    refocus(`[data-action="${action}:${form}"]`, `[data-action="${action}:${w}"]`, ".filters .chosen");
   notify(
     status(w) === "Learning"
       ? t("Added to review", "Añadida al repaso")
@@ -538,6 +647,9 @@ document.addEventListener("click", (e) => {
       break;
     case "download":
       download(state);
+      break;
+    case "rescue":
+      saveFile(JSON.stringify(rescued()), "Verda-rescue-");
       break;
     case "chooseFile":
       $("#restore").click();
@@ -586,7 +698,7 @@ document.addEventListener("click", (e) => {
       break;
     case "card":
     case "known":
-      if (state.cards[arg]?.reviews) {
+      if (state.cards[head(arg)]?.reviews) {
         showModal(
           `<h2>${arg.charAt(0).toUpperCase() + arg.slice(1)}</h2><p>${t("This will remove the card and its review schedule.", "Se quitará la tarjeta y se borrará su calendario de repasos.")}</p>${click("confirm:" + arg + ":" + action, action === "known" ? t("Mark as known", "Marcar como aprendida") : t("Remove card", "Quitar tarjeta"), "primary")} ${click("close", t("Cancel", "Cancelar"), "outline")}`,
         );
@@ -630,6 +742,7 @@ document.addEventListener("click", (e) => {
       save();
       header();
       review();
+      refocus('[data-action="flip"]');
       break;
     case "answer":
       answer(Number(arg), btn);
@@ -640,6 +753,7 @@ document.addEventListener("click", (e) => {
     case "filter":
       filter = arg;
       vocabulary();
+      refocus(".filters .chosen");
       break;
     case "flip":
       flip();
@@ -652,6 +766,7 @@ document.addEventListener("click", (e) => {
       save();
       header();
       review();
+      refocus('[data-action="flip"]', ".flash .primary");
       break;
   }
 });
@@ -734,6 +849,7 @@ setInterval(() => {
     const key = dateKey();
     state.goals[key] ??= state.goal;
     state.activity[key] = (state.activity[key] || 0) + 1;
+    dirty = true;
     if (state.activity[key] % 5 === 0) save();
     if (state.activity[key] === state.goal * 60) {
       header();
@@ -748,7 +864,14 @@ setInterval(() => {
     lastDue = due;
   }
 }, 1000);
-window.addEventListener("pagehide", save);
+// A tab without changes of its own must not overwrite another tab's progress.
+const saveChanges = () => dirty && save();
+window.addEventListener("pagehide", saveChanges);
+window.addEventListener("pageshow", (e) => e.persisted && syncFromStorage());
+window.addEventListener("storage", (e) => {
+  if (e.key === storageKey) syncFromStorage();
+});
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) save();
+  if (document.hidden) saveChanges();
+  else syncFromStorage();
 });

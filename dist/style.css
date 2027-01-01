@@ -15,7 +15,7 @@
 :root {
   --ink: #192e2a;
   --muted: #667470;
-  --green: #008757;
+  --green: #007a4e;
   --light: #e6f7ef;
   --line: #e0e7e4;
   --purple: #6643ae;
@@ -322,7 +322,7 @@ h3 {
   font-size: 1.0625rem;
 }
 .primary:hover {
-  background: #006f47;
+  background: #00623e;
   transform: translateY(-1px);
 }
 .primary .icon:has([href$="#play"]),
@@ -1767,7 +1767,7 @@ html:lang(es) .hero h1 {
     max-width: 55%;
     overflow-wrap: anywhere;
   }
-  .hero.illustrated .facts {
+  .hero .facts {
     width: fit-content;
     background: #e4f9eced;
     border-radius: 6px;
@@ -1780,5 +1780,28 @@ html:lang(es) .hero h1 {
   }
   .hero.illustrated h1 {
     font-size: clamp(1.34rem, 7vw, 1.8rem);
+  }
+}
+.letters {
+  list-style: none;
+  margin: 12px 0 18px;
+  padding: 0;
+}
+.letters li {
+  display: grid;
+  grid-template-columns: 24px 1fr 1fr 38px;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+.letters b {
+  font-size: 1.2rem;
+}
+@media (max-width: 600px) {
+  .hero:not(.illustrated):before {
+    background-image:
+      linear-gradient(105deg, #d9f9e6 5%, #d9f9e6ec 30%, #d9f9e699 49%, transparent 71%),
+      url(assets/lake-small.webp);
   }
 }

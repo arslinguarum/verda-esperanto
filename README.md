@@ -18,7 +18,7 @@ Visit [localhost:3000](http://localhost:3000). The editable source, fonts and re
 
 Choose ES or EN from the header. The initial selection follows the browser language. Each of the 109 passage lines has an independent translation and audio control. The recordings and timestamps in `timing.js` use the same zero-based line numbers. Regenerate both together when changing the Esperanto text. Add companion explanations and definitions to `spanish.js` and grammar and dictation targets to `practice.js`.
 
-Each lesson saves the last completed exercise. The dictionary searches both translations and accepts x-system input. During reviews, use Space to reveal the meaning and 1 through 4 to rate the card. A rating can be undone until you leave the session. Backups are available in settings and progress. Restore validates the file, then asks before replacing the local record.
+Each lesson saves the last completed exercise. The dictionary groups inflected forms, so *pomoj* and *pomojn* share one entry and one review card. It searches both translations and accepts x-system input. During reviews, use Space to reveal the meaning and 1 through 4 to rate the card. A rating can be undone until you leave the session. Backups are available in settings and progress. Restore validates the file, then asks before replacing the local record.
 
 ## Development
 
@@ -37,7 +37,7 @@ See [Contributing](CONTRIBUTING.md) for instructions on updating vocabulary, tra
 
 Following the [T3 Code project guidance](https://github.com/pingdotgg/t3code/blob/main/AGENTS.md) on simple systems and testing the main workflow, the browser handles navigation and playback. The scheduling logic is a separate module with explicit time inputs. Course data and the glossary live in separate modules. Only trusted, author-supplied course strings are used in HTML templates. User search text stays in the input value.
 
-`dist/study.js` implements a four-rating scheduler inspired by spaced flashcard systems. It uses learning steps and a per-card ease factor, with a one-minute retry on a lapse. It does not implement Anki sync or FSRS. The app stores progress in browser local storage under `verda.v1`. A study session counts time on reading, vocabulary and active review screens while visible and recently used. Daily goals use the device’s local calendar.
+`dist/study.js` implements a four-rating scheduler inspired by spaced flashcard systems. It uses learning steps and a per-card ease factor, with a one-minute retry on a lapse. It does not implement Anki sync or FSRS. The app stores progress in browser local storage under `verda.v1`. Words that have left the course are skipped. Progress that can’t be read is set aside under `verda.v1.rescue` and can be downloaded from Backup and restore. Open tabs pick up each other’s changes. A study session counts time on reading, vocabulary and active review screens while visible and recently used. Daily goals use the device’s local calendar.
 
 ## Teaching sources
 

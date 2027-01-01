@@ -20,7 +20,7 @@ git -C ../voco checkout 83f6259d91c8333e053f92f01a29bd5476727b35
 npm run audio -- lesson0 mondo
 ```
 
-Use zero-based lesson IDs and lowercase words without extensions. The example replaces only the first reading and the word mondo. A full rebuild with `npm run audio -- --all` discards manual pronunciation edits, including the final consonants of sed, apud and sub. Check sed in lessons 4 and 13 after any new takes.
+Use zero-based lesson IDs and lowercase words without extensions. The example replaces only the first reading and the word mondo. Use `lesson9:4` to replace only the fifth line of the tenth reading. The other lines keep their current take, including manual edits. A full rebuild with `npm run audio -- --all` discards manual pronunciation edits, including the final consonants of sed, apud and sub. Check sed in lessons 4 and 13 after any new takes.
 
 For an existing checkout, run `VOCO_DIR=/path/to/voco npm run audio -- lesson0 mondo`. The JavaScript API keeps MC Speech loaded across requests. The script uses 0.94× for passages and 0.88× for word practice. It measures PCM sample counts before encoding each lesson, so keep timing.js and MP3s together. Neural inference can vary slightly across builds. When publishing a replacement set, update the matching cache versions in index.html, app.js and playback.js.
 
