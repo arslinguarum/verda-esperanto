@@ -1,0 +1,14 @@
+{
+  "name": "verda-esperanto",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node course.test.mjs && node checks/interaction.mjs en && node checks/interaction.mjs es",
+    "audio": "node scripts/audio.mjs"
+  },
+  "devDependencies": {
+    "espeak-ng": "1.0.2",
+    "jsdom": "31.3.0"
+  }
+}
