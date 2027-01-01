@@ -40,6 +40,9 @@ const main = $("main"),
     ),
   );
 document.documentElement.lang = lang;
+$('meta[name="description"]').content = t(
+  "Learn Esperanto with 18 illustrated stories, audio, exercises and spaced review.",
+);
 const stopAudio = player.stop;
 const labels = {
   All: t("All"),
@@ -529,7 +532,7 @@ function showModal(contents) {
 function sources() {
   showModal(`<h2>${t("Course resources")}</h2>
  <p>${t("Verda’s original stories and exercises draw on these guides. Each lesson links to its grammar topic.")}</p>
- <h3>${t("Grammar")}</h3>${link(grammarLink(), "Lernu! · Esperanto grammar")}<p>${t("Bertilo Wennergren’s guide informs our lessons on pronunciation, endings, agreement and questions.")}</p>
+ <h3>${t("Grammar")}</h3>${link(grammarLink(), "Lernu! · " + t("Esperanto grammar"))}<p>${t("Bertilo Wennergren’s guide informs our lessons on pronunciation, endings, agreement and questions.")}</p>
  <h3>${t("Readings")}</h3>${link("https://www.gutenberg.org/ebooks/7787", "A Complete Grammar of Esperanto")}<p>${t("Ivy Kellerman Reed’s graded readings inspired the descriptions of homes, gardens and everyday scenes.")}</p>
  <h3>${t("Vocabulary")}</h3>${link("https://en.wiktionary.org/wiki/Appendix:Basic_Esperanto_glossary", "English Wiktionary · Basic Esperanto glossary")}<p>${t("Greetings and common phrases were checked against the glossary by Wiktionary contributors. See")} ${link("https://creativecommons.org/licenses/by-sa/4.0/", "CC BY-SA 4.0")}. ${t("Each word has a dictionary lookup link.")}</p>
  <h3>${t("Pronunciation")}</h3><p>${t("Voĉo reads the lessons and words using MC Speech, a Polish neural voice adapted for Esperanto. Some sounds, especially h and ĥ, may sound alike.")}</p>`);

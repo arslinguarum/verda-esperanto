@@ -64,7 +64,11 @@ export function searchText(value) {
     .replace(/\p{M}/gu, "")
     .replace(/’/g, "'");
 }
+// English and Spanish share a search. Other languages only search their own.
+const searched = ["en", "es"].includes(lang)
+  ? [glossaryEN, es.glossary]
+  : [glossary];
 export function matchesWord(w, query) {
-  const text = [w, glossary[w], glossaryEN[w], es.glossary[w]].join(" ");
+  const text = [w, ...searched.map((meanings) => meanings[w])].join(" ");
   return searchText(text).includes(searchText(query));
 }

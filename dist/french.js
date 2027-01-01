@@ -645,6 +645,8 @@ export const glossary = {
   volonte: "volontiers",
 };
 export const strings = {
+  "Learn Esperanto with 18 illustrated stories, audio, exercises and spaced review.": "Apprenez l’espéranto avec 18 récits illustrés, des enregistrements, des exercices et des révisions.",
+  "Esperanto grammar": "Grammaire de l’espéranto",
   "Couldn’t play audio. Please try again.": "Impossible de lire l’audio. Réessayez.",
   All: "Tous",
   New: "Nouveau",

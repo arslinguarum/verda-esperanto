@@ -644,6 +644,8 @@ export const glossary = {
   volonte: "охотно, с радостью",
 };
 export const strings = {
+  "Learn Esperanto with 18 illustrated stories, audio, exercises and spaced review.": "Учите эсперанто: 18 иллюстрированных рассказов, аудио, упражнения и повторение слов.",
+  "Esperanto grammar": "Грамматика эсперанто",
   "Couldn’t play audio. Please try again.": "Не удалось воспроизвести звук. Попробуйте ещё раз.",
   All: "Все",
   New: "Новое",

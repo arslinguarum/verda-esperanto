@@ -115,6 +115,14 @@ assert.equal(document.querySelectorAll(".entry").length, entryWords.length);
 $("input").value = "logxas";
 $("input").dispatchEvent(new window.Event("input"));
 assert.equal(document.querySelectorAll(".entry").length, 1);
+if (["fr", "ru"].includes(lang)) {
+  // Each language searches only its own meanings.
+  $("input").value = "window";
+  $("input").dispatchEvent(new window.Event("input"));
+  assert.equal(document.querySelectorAll(".entry").length, 0);
+  $("input").value = "logxas";
+  $("input").dispatchEvent(new window.Event("input"));
+}
 click("word:loĝas");
 assert.match($("dialog").textContent, expected.town);
 click("close");

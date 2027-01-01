@@ -18,7 +18,7 @@ Visit [localhost:3000](http://localhost:3000). The editable source, fonts and re
 
 Choose EN, ES, FR or RU from the header. Progress is shared, so switching never resets it. The initial selection follows the browser language, or English if there is no match. Each of the 109 passage lines has an independent translation and audio control. The recordings and timestamps in `timing.js` use the same zero-based line numbers. Regenerate both together when changing the Esperanto text. Explanations, definitions and interface text live in `spanish.js`, `french.js` and `russian.js`, which share the same exports. Notes are written for speakers of each language and aren’t literal copies. Add grammar and dictation targets to `practice.js`.
 
-Each lesson saves the last completed exercise. The dictionary groups inflected forms, so *pomoj* and *pomojn* share one entry and one review card. It searches the chosen language, English and Spanish, and accepts x-system input. During reviews, use Space to reveal the meaning and 1 through 4 to rate the card. A rating can be undone until you leave the session. Backups are available in settings and progress. Restore validates the file, then asks before replacing the local record.
+Each lesson saves the last completed exercise. The dictionary groups inflected forms, so *pomoj* and *pomojn* share one entry and one review card. It searches Esperanto and the chosen language (English and Spanish are searched together), and accepts x-system input. During reviews, use Space to reveal the meaning and 1 through 4 to rate the card. A rating can be undone until you leave the session. Backups are available in settings and progress. Restore validates the file, then asks before replacing the local record.
 
 ## Development
 
