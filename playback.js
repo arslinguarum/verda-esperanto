@@ -1,4 +1,4 @@
-import { timing } from "./timing.js?v=mc5";
+import { timing } from "./timing.js?v=mc6";
 export function lineAt(lesson, seconds) {
   return timing[lesson].findLastIndex((start) => start <= seconds);
 }
