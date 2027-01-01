@@ -45,7 +45,7 @@ Following the [T3 Code project guidance](https://github.com/pingdotgg/t3code/blo
 - [English Wiktionary’s basic glossary](https://en.wiktionary.org/wiki/Appendix:Basic_Esperanto_glossary) informed common expressions. Vocabulary explanations are contextual, with dictionary lookups at the word level. Wiktionary contributors publish under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 - [Ivy Kellerman Reed, A Complete Grammar of Esperanto](https://www.gutenberg.org/ebooks/7787) inspired the graded reading approach and everyday scenes.
 
-Original illustrations were generated for Verda. Audio is synthesized with eSpeak NG’s Esperanto voice, rendered at 139 words per minute. The files in `dist/audio/` use the lowercase form for individual words and zero-based indices for lesson recordings. The DM Sans font and Lucide icon licenses are in `dist/assets/`.
+Original illustrations were generated for Verda. Recordings use [Voĉo](https://github.com/arslinguarum/voco) with the Polish MC Speech neural voice adapted for Esperanto. Pronunciation is approximate, particularly h and ĥ. The site serves pre-rendered MP3s and does not ship the model. See [voice credits](https://github.com/arslinguarum/voco/blob/83f6259/NOTICE.md) and [audio generation](CONTRIBUTING.md#generating-audio). The files in `dist/audio/` use the lowercase form for individual words and zero-based indices for lesson recordings. The DM Sans font and Lucide icon licenses are in `dist/assets/`.
 
 ## Licensing
 

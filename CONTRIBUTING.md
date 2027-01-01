@@ -7,8 +7,20 @@ Esperanto corrections, clearer explanations and accessibility improvements are w
 1. Edit the Esperanto sentences and English glosses in `dist/course.js`. Keep existing lesson indices stable because learner progress refers to them. Put the correct answer first in each choice set. The app shuffles answers at runtime.
 2. Match each translation and question in `dist/spanish.js` by lesson and line. Add new words to both `dist/lexicon.js` and the Spanish glossary. Check the dictionary link for inflected forms.
 3. In `dist/practice.js`, use a dictation target that appears in the lesson and three distinct options for the grammar exercise.
-4. For changed Esperanto text, run `npm ci` with Node.js 24, then `npm run audio` with FFmpeg on your PATH. This rewrites all lesson and word MP3s and the matching `dist/timing.js`. Check the diff for unrelated changes, especially across FFmpeg versions. Listen to the edited lines at normal and reduced speed.
+4. For changed Esperanto text, follow [Generating audio](#generating-audio). This rewrites all lesson and word MP3s and the matching `dist/timing.js`. Check the diff for unrelated changes, especially across FFmpeg versions. Listen to the edited lines at normal and reduced speed.
 5. Run `npm test` and try the lesson in both languages. Include the relevant tests, recordings and timestamp changes in the same pull request.
+
+## Generating audio
+
+Use Node.js 24 and FFmpeg with MP3 encoding. From the Verda root, fetch Voĉo once into a new sibling directory, then run the offline build.
+
+```sh
+git clone https://github.com/arslinguarum/voco.git ../voco
+git -C ../voco checkout 83f6259d91c8333e053f92f01a29bd5476727b35
+npm run audio
+```
+
+For an existing checkout, run `VOCO_DIR=/path/to/voco npm run audio`. The JavaScript API keeps MC Speech loaded across requests. The script uses 0.94× for passages and 0.88× for word practice. It measures PCM sample counts before encoding each lesson, so keep timing.js and MP3s together. Neural inference can vary slightly across builds. When publishing a replacement set, update the matching cache versions in index.html, app.js and playback.js.
 
 ## Submitting changes
 
