@@ -615,8 +615,15 @@ function changeWord(form, action) {
   if (page === "lesson") refreshSelection();
   else vocabulary();
   if (modal.open) modal.close();
-  if (!document.activeElement || document.activeElement === document.body)
-    refocus(`[data-action="${action}:${form}"]`, `[data-action="${action}:${w}"]`, ".filters .chosen");
+  // The closed dialog can briefly keep the focus, so look for it there too.
+  const focused = document.activeElement;
+  if (!focused || focused === document.body || modal.contains(focused))
+    refocus(
+      `main [data-action="${action}:${form}"]`,
+      `main [data-action="${action}:${w}"]`,
+      `main [data-action="word:${w}"]`,
+      ".filters .chosen",
+    );
   notify(
     status(w) === "Learning"
       ? t("Added to review", "Añadida al repaso")
