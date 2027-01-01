@@ -1744,3 +1744,41 @@ html:lang(es) .hero h1 {
     align-items: flex-start;
   }
 }
+
+/* Use the current reading's illustration on the course cover. */
+.hero.illustrated {
+  background: #e4f9ec;
+}
+.hero.illustrated:before {
+  left: auto;
+  width: min(48%, 440px);
+  background: linear-gradient(90deg, #e4f9ec, transparent 32%),
+    var(--scene) center / cover no-repeat;
+}
+@media (max-width: 700px) {
+  .hero.illustrated:before {
+    inset: 14px 12px auto auto;
+    width: 40%;
+    aspect-ratio: 1;
+    border-radius: 16px;
+    background: var(--scene) center / cover no-repeat;
+  }
+  .hero.illustrated h1, .hero.illustrated p {
+    max-width: 55%;
+    overflow-wrap: anywhere;
+  }
+  .hero.illustrated .facts {
+    width: fit-content;
+    background: #e4f9eced;
+    border-radius: 6px;
+  }
+}
+@media (max-width: 415px) {
+  .hero.illustrated .eyebrow {
+    font-size: 0.68rem;
+    letter-spacing: 0.3px;
+  }
+  .hero.illustrated h1 {
+    font-size: clamp(1.34rem, 7vw, 1.8rem);
+  }
+}

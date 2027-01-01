@@ -150,3 +150,20 @@ test("Marko introduces himself and earlier Ana cards retain a valid context", ()
     assert.deepEqual(validateState(updated), updated);
   }
 });
+
+test("each story has its own illustration and revised examples stay usable", () => {
+  assert.equal(new Set(lessons.map(l => l.image)).size, lessons.length);
+  for (const [w, i, j] of [
+    ["mi", 8, 4], ["tri", 13, 2], ["estas", 16, 3], ["via", 16, 3],
+    ["jes", 16, 4], ["mi", 16, 4], ["saluton", 17, 4], ["vi", 17, 4],
+  ]) {
+    const state = initialState();
+    state.contexts[w] = [i, j];
+    const updated = validateState(state);
+    assert.deepEqual(validateState(updated), updated);
+    assert.deepEqual(updated.cards, state.cards);
+  }
+  assert.ok(lessons[16].sentences.every(([line]) => !line.startsWith("—")));
+  assert.match(lessons[14].title, /Ana/);
+  assert.match(lessons[14].sentences.at(-1)[0], /Leo/);
+});

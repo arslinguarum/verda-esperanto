@@ -1,6 +1,6 @@
-import { validateState, download, parseBackup } from "./backup.js?v=mc2";
-import { wordsIn, words } from "./course.js?v=mc2";
-import { display, dictionaryLink, lemma } from "./lexicon.js?v=mc2";
+import { validateState, download, parseBackup } from "./backup.js?v=mc3";
+import { wordsIn, words } from "./course.js?v=mc3";
+import { display, dictionaryLink, lemma } from "./lexicon.js?v=mc3";
 import {
   t,
   es,
@@ -10,9 +10,9 @@ import {
   lessons,
   matchesWord,
   searchText,
-} from "./language.js?v=mc2";
-import { practice, isCorrect, choiceOrder } from "./practice.js?v=mc2";
-import { createPlayer } from "./playback.js?v=mc2";
+} from "./language.js?v=mc3";
+import { practice, isCorrect, choiceOrder } from "./practice.js?v=mc3";
+import { createPlayer } from "./playback.js?v=mc3";
 import {
   initialState,
   newCard,
@@ -162,7 +162,7 @@ function course() {
     due = currentDue().length;
   const started = state.started === index,
     finished = state.done.includes(index);
-  main.innerHTML = `<section class="hero">
+  main.innerHTML = `<section class="hero${l.image ? ' illustrated' : ''}" style="--scene:url(assets/scene-${l.image}.webp)">
  <div class="eyebrow">${lessonIndex(index)}</div>
  <h1 lang="eo">${l.title}</h1><p>${l.subtitle}</p>
  <div class="facts">${icon("clock", 17)} ${lessonTime(index)} min <i></i>${icon("book-open", 18)} ${l.sentences.flatMap(([text]) => wordsIn(text)).length} ${t("words", "palabras")}</div>

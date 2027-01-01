@@ -1,6 +1,7 @@
 import { JSDOM } from "jsdom";
 import fs from "node:fs";
 import assert from "node:assert/strict";
+import { words } from "../dist/course.js";
 import { practice } from "../dist/practice.js";
 import { initialState } from "../dist/study.js";
 const { window } = new JSDOM(fs.readFileSync("dist/index.html", "utf8"), {
@@ -17,6 +18,11 @@ Object.assign(globalThis, {
   localStorage,
   location,
   Audio: window.Audio,
+  fetch: async (src) => {
+    const file = new URL(src, location.href).pathname;
+    const bytes = fs.readFileSync("dist" + file);
+    return { ok: true, blob: async () => new Blob([bytes], { type: "audio/mpeg" }) };
+  },
   matchMedia: () => ({ matches: es }),
   setInterval: () => {},
   cancelAnimationFrame: () => {},
@@ -73,7 +79,7 @@ assert.match(
 click("card:loĝas");
 assert.equal($(".badge").textContent, "7");
 click("line:2");
-await Promise.resolve();
+for (let i = 0; i < 6 && !$(".speaking"); i++) await Promise.resolve();
 assert.equal($(".speaking").dataset.row, "2");
 click("reveal:2");
 assert.ok(!$(".speaking .meaning").hidden);
@@ -85,7 +91,7 @@ complete(0);
 go("course");
 assert.match($(".hero h1").textContent, /Nova amiko/);
 go("vocabulary");
-assert.equal(document.querySelectorAll(".entry").length, 321);
+assert.equal(document.querySelectorAll(".entry").length, words.length);
 $("input").value = "logxas";
 $("input").dispatchEvent(new window.Event("input"));
 assert.equal(document.querySelectorAll(".entry").length, 1);

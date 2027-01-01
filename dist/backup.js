@@ -1,4 +1,4 @@
-import { lessons, words, wordsIn } from "./course.js?v=mc2";
+import { lessons, words, wordsIn } from "./course.js?v=mc3";
 
 const number = (value) => Number.isFinite(value) && value >= 0;
 const index = (n) => Number.isInteger(n) && n >= 0 && n < lessons.length;
@@ -23,7 +23,27 @@ function context(w, pair) {
     wordsIn(lessons[i].sentences[j][0]).includes(w)
   );
 }
+// Move examples from revised sentences without changing review intervals.
+const revisedContexts = [
+  ["mi", 8, 4, 0, 0],
+  ["tri", 13, 2, 4, 4],
+  ["estas", 16, 3, 0, 0],
+  ["via", 16, 3, 14, 5],
+  ["jes", 16, 4, 5, 5],
+  ["mi", 16, 4, 0, 0],
+  ["saluton", 17, 4, 0, 0],
+  ["vi", 17, 4, 0, 3],
+];
 export function validateState(data) {
+  if (object(data?.contexts)) {
+    const contexts = { ...data.contexts };
+    for (const [w, i, j, next, line] of revisedContexts) {
+      const pair = contexts[w];
+      if (Array.isArray(pair) && pair.length === 2 && pair[0] === i && pair[1] === j)
+        contexts[w] = [next, line];
+    }
+    data = { ...data, contexts };
+  }
   // Ana's older cards now use the library passage, where she still appears.
   const ana = data?.contexts?.ana;
   if (object(data?.contexts) && Array.isArray(ana) && ana.length === 2 &&
