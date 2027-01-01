@@ -5,10 +5,14 @@ Esperanto corrections, clearer explanations and accessibility improvements are w
 ## Editing a lesson
 
 1. Edit the Esperanto sentences and English glosses in `dist/course.js`. Keep existing lesson indices stable because learner progress refers to them. Put the correct answer first in each choice set. The app shuffles answers at runtime.
-2. Match each translation and question in `dist/spanish.js` by lesson and line. Add new words to both `dist/lexicon.js` and the Spanish glossary. Check the dictionary link for inflected forms.
+2. Match each translation and question in `dist/spanish.js`, `dist/french.js` and `dist/russian.js` by lesson and line. Add new words to `dist/lexicon.js` and to the glossary in each of those files. Adapt grammar notes to what speakers of that language already know. Check the dictionary link for inflected forms.
 3. In `dist/practice.js`, use a dictation target that appears in the lesson and three distinct options for the grammar exercise.
 4. For changed Esperanto text, follow [Generating audio](#generating-audio). This rewrites the selected MP3s and the matching `dist/timing.js`. Check the diff for unrelated changes, especially across FFmpeg versions. Listen to the edited lines at normal and reduced speed.
-5. Run `npm test` and try the lesson in both languages. Include the relevant tests, recordings and timestamp changes in the same pull request.
+5. Run `npm test` and try the lesson in every language. Include the relevant tests, recordings and timestamp changes in the same pull request.
+
+## Adding or editing a language
+
+Interface text in `dist/app.js` is written in English as `t("…")`. Each language file translates it under `strings`, with the English text as the key. Use `count(n, "words")` for text that follows a number, and list the plural forms under `counts`. To add a language, copy a file with its exports and add it to `companions` in `dist/language.js`. The tests report missing or unused text. In French, use no-break spaces before ? ! : ; and inside « ». Check that the fonts in `dist/style.css` cover the new letters.
 
 ## Generating audio
 

@@ -10,7 +10,15 @@
   src: url(assets/dm-sans-latin-wght-normal.woff2) format("woff2");
   font-weight: 100 1000;
   font-display: swap;
-  unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2190-21FF, U+FEFF;
+  unicode-range: U+0000-00FF, U+0152-0153, U+2000-206F, U+20AC, U+2190-21FF, U+FEFF;
+}
+/* DM Sans has no Cyrillic. Onest has similar shapes and weights. */
+@font-face {
+  font-family: Onest;
+  src: url(assets/onest-cyrillic-wght-normal.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0400-045F, U+0490-0491, U+2116;
 }
 :root {
   --ink: #192e2a;
@@ -24,6 +32,7 @@
   background: #f7f9f8;
   font:
     16px/1.5 DM,
+    Onest,
     Arial,
     sans-serif;
   font-synthesis: none;
@@ -1634,13 +1643,10 @@ dialog p {
 .undo:hover {
   color: var(--green);
 }
-html:lang(es) .reviewPromo img {
+html:not(:lang(en)) .reviewPromo img {
   width: 30%;
   right: 1%;
   bottom: 4%;
-}
-html:lang(es) .hero h1 {
-  max-width: 52%;
 }
 @media (min-width: 801px) and (max-width: 1030px) {
   .profile {
@@ -1658,16 +1664,13 @@ html:lang(es) .hero h1 {
   .reader .sentence {
     font-size: 1.13rem;
   }
-  html:lang(es) .reviewPromo img {
+  html:not(:lang(en)) .reviewPromo img {
     width: 25%;
   }
 }
 @media (max-width: 800px) {
   .language select {
     font-size: 0.85rem;
-  }
-  html:lang(es) .hero h1 {
-    max-width: 70%;
   }
   .lineAction {
     min-height: 40px;
@@ -1713,16 +1716,13 @@ html:lang(es) .hero h1 {
   .language .icon {
     display: none;
   }
-  html:lang(es) .hero h1 {
-    max-width: 94%;
-  }
   .ratings button {
     font-size: 0.84rem;
   }
   .unitSummary {
     margin: -4px 0 10px;
   }
-  html:lang(es) nav a {
+  html:not(:lang(en)) nav a {
     font-size: 0.82rem;
   }
 }
@@ -1737,7 +1737,7 @@ html:lang(es) .hero h1 {
     display: grid;
     grid-template-columns: 1fr 1fr;
   }
-  html:lang(es) nav a {
+  html:not(:lang(en)) nav a {
     font-size: 0.76rem;
   }
   .intro {
@@ -1789,7 +1789,7 @@ html:lang(es) .hero h1 {
 }
 .letters li {
   display: grid;
-  grid-template-columns: 24px 1fr 1fr 38px;
+  grid-template-columns: 24px 1.5fr 1fr 38px;
   align-items: center;
   gap: 10px;
   padding: 6px 0;

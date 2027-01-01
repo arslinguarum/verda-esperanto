@@ -68,7 +68,6 @@ test("goals preserve yesterday’s streak until the end of today", () => {
 
 import { entryWords, formsOf, head } from "./dist/families.js";
 import { starter } from "./dist/study.js";
-import { spanish, glossaryES, grammarES, lettersES } from "./dist/spanish.js";
 import { timing } from "./dist/timing.js";
 import { lineAt } from "./dist/playback.js";
 import {
@@ -78,19 +77,53 @@ import {
   choiceOrder,
 } from "./dist/practice.js";
 import { validateState, parseBackup } from "./dist/backup.js";
-import { matchesWord } from "./dist/language.js";
+import { companions, matchesWord, searchText } from "./dist/language.js";
 
-test("every recording has Spanish, an ordered timeline and a playable exercise", () => {
-  assert.equal(spanish.length, lessons.length);
-  for (const w of words) assert.ok(glossaryES[w], w);
+test("every language covers the lessons, vocabulary, letters and interface", () => {
+  const app = fs.readFileSync("dist/app.js", "utf8");
+  const used = new Set(
+    [...app.matchAll(/\bt\(\s*("(?:[^"\\]|\\.)*")/g)].map((m) => JSON.parse(m[1])),
+  );
+  assert.doesNotMatch(app, /\bt\((?!\s*")/);
+  const latin = /[a-z]/i;
+  for (const [code, c] of Object.entries(companions)) {
+    assert.deepEqual(Object.keys(c.strings).sort(), [...used].sort(), code);
+    assert.deepEqual(Object.keys(c.grammar), Object.keys(grammar));
+    assert.deepEqual(Object.keys(c.glossary).sort(), Object.keys(glossary).sort(), code);
+    assert.equal(c.units.length, units.length);
+    assert.equal(c.letters.length, letters.length);
+    assert.equal(c.weekdays.length, 7);
+    assert.equal(c.readings.length, lessons.length);
+    for (const w of words) assert.ok(c.glossary[w], code + " " + w);
+    for (const [key, forms] of Object.entries(c.counts)) {
+      assert.ok(forms.other, key);
+      if (forms.one)
+        for (const n of [0, 1, 2, 5, 11, 21, 22, 25, 1000])
+          assert.ok(forms[new Intl.PluralRules(code).select(n)], code + key + n);
+    }
+    for (const [i, l] of lessons.entries()) {
+      const r = c.readings[i];
+      assert.ok(r.subtitle && r.tip && r.question);
+      assert.equal(r.lines.length, l.sentences.length, code + i);
+      assert.equal(new Set(r.choices).size, 3);
+      // Dialogue stays dialogue and a question stays a question.
+      for (const [n, [eo]] of l.sentences.entries()) {
+        assert.equal(r.lines[n].startsWith("—"), eo.startsWith("—"), code + i + n);
+        assert.equal(r.lines[n].includes("?"), eo.includes("?"), code + i + n);
+      }
+      if (code === "ru")
+        for (const text of [r.subtitle, r.question, ...r.lines, ...r.choices])
+          assert.doesNotMatch(text, latin);
+    }
+  }
+  // French puts a no-break space inside « » and before ? ! : and ;
+  const french = fs.readFileSync("dist/french.js", "utf8").replace(/^\/\/.*$/gm, "");
+  assert.doesNotMatch(french, / [?!:;»]|« /);
+});
+test("every recording has an ordered timeline and a playable exercise", () => {
   for (const [i, l] of lessons.entries()) {
-    const s = spanish[i];
-    assert.ok(grammarES[l.topic]);
-    assert.equal(s.lines.length, l.sentences.length);
-    assert.equal(s.choices.length, 3);
     assert.equal(timing[i].length, l.sentences.length);
     for (const [n, sec] of timing[i].entries()) {
-      assert.ok(s.lines[n]);
       assert.equal(lineAt(i, sec), n);
       if (n > 0) assert.equal(lineAt(i, sec - 0.01), n - 1);
     }
@@ -110,12 +143,13 @@ test("every recording has Spanish, an ordered timeline and a playable exercise",
     assert.deepEqual(choiceOrder().sort(), [0, 1, 2]);
   }
 });
-test("dictation accepts Esperanto x-system spelling, and vocabulary supports three languages", () => {
+test("dictation accepts Esperanto x-system spelling, and search finds translations", () => {
   assert.equal(normalizeAnswer("  Cx Gx hx jx sx ux "), "ĉ ĝ ĥ ĵ ŝ ŭ");
   assert.ok(matchesWord("arbo", "arbol"));
   assert.ok(matchesWord("loĝas", "logxas"));
   assert.ok(matchesWord("loĝas", "live"));
   assert.ok(!isCorrect(0, "saluto"));
+  assert.equal(searchText("Йод, ёлка, l’été"), searchText("иод, елка, l'ete"));
 });
 test("backup round-trip, legacy migration and invalid import protection", () => {
   const state = initialState();
@@ -139,7 +173,8 @@ test("Marko introduces himself and earlier Ana cards retain a valid context", ()
   for (const i of [0, 1]) {
     assert.match(lessons[i].sentences[0][0], /estas Marko/);
     assert.match(lessons[i].sentences[0][1], /Marko/);
-    assert.match(spanish[i].lines[0], /Marko/);
+    for (const c of Object.values(companions))
+      assert.match(c.readings[i].lines[0], /Marko|Марко/);
     assert.match(practice[i][0], /Marko/);
   }
   for (const pair of [[0, 0], [1, 0], [2, 0], [2, 5]]) {
@@ -177,7 +212,6 @@ test("forms of a word share one entry and every form reaches it", () => {
   assert.equal(head("pomojn"), head("pomon"));
   assert.notEqual(head("kie"), head("kien"));
   assert.equal(head("unknown"), undefined);
-  assert.equal(letters.length, lettersES.length);
 });
 test("progress saved per form merges without losing the best schedule", () => {
   const s = initialState();

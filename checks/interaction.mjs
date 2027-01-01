@@ -8,8 +8,26 @@ const { window } = new JSDOM(fs.readFileSync("dist/index.html", "utf8"), {
   url: "https://example.test/",
 });
 const { document, location, localStorage } = window;
-const es = process.argv[2] === "es";
-localStorage.setItem("verda.language", es ? "es" : "en");
+const lang = process.argv[2] ?? "en";
+const expected = {
+  en: {
+    gloss: /live, reside/, town: /small town/, retry: /Try again/,
+    caughtUp: /All caught up/, one: /1 of 18/, all: /18 of 18/,
+  },
+  es: {
+    gloss: /vivir, residir/, town: /pequeña ciudad/, retry: /Vuelve/,
+    caughtUp: /al día/, one: /1 de 18/, all: /18 de 18/,
+  },
+  fr: {
+    gloss: /habiter/, town: /petite ville/, retry: /Relisez/,
+    caughtUp: /à jour/, one: /1 sur 18/, all: /18 sur 18/,
+  },
+  ru: {
+    gloss: /жить, проживать/, town: /маленьком городе/, retry: /Перечитайте/,
+    caughtUp: /Всё повторено/, one: /1 из 18/, all: /18 из 18/,
+  },
+}[lang];
+localStorage.setItem("verda.language", lang);
 const previous = initialState();
 localStorage.setItem("verda.v1", JSON.stringify(previous));
 Object.assign(globalThis, {
@@ -23,7 +41,7 @@ Object.assign(globalThis, {
     const bytes = fs.readFileSync("dist" + file);
     return { ok: true, blob: async () => new Blob([bytes], { type: "audio/mpeg" }) };
   },
-  matchMedia: () => ({ matches: es }),
+  matchMedia: () => ({ matches: lang !== "en" }),
   setInterval: () => {},
   cancelAnimationFrame: () => {},
   requestAnimationFrame: () => {},
@@ -65,16 +83,18 @@ const complete = (i) => {
   );
   assert.ok(field.disabled);
 };
+assert.equal(document.documentElement.lang, lang);
+assert.equal($("#language").value, lang);
 assert.equal(document.querySelectorAll(".lesson").length, 6);
 assert.equal($(".badge").textContent, "6");
 click("goal");
 click("setGoal:15");
-assert.match($(".goal").textContent, /15 min/);
+assert.match($(".goal").textContent, /15 (min|мин)/);
 go("lesson/1");
 click("word:loĝas:1");
 assert.match(
   $(".definition").textContent,
-  es ? /vivir, residir/ : /live, reside/,
+  expected.gloss,
 );
 click("card:loĝas");
 assert.equal($(".badge").textContent, "7");
@@ -84,9 +104,9 @@ assert.equal($(".speaking").dataset.row, "2");
 click("reveal:2");
 assert.ok(!$(".speaking .meaning").hidden);
 click("translation");
-assert.match($(".passage").textContent, es ? /pequeña ciudad/ : /small town/);
+assert.match($(".passage").textContent, expected.town);
 click("answer:2");
-assert.match($("#feedback").textContent, es ? /Vuelve/ : /Try again/);
+assert.match($("#feedback").textContent, expected.retry);
 complete(0);
 go("course");
 assert.match($(".hero h1").textContent, /Nova amiko/);
@@ -95,8 +115,16 @@ assert.equal(document.querySelectorAll(".entry").length, entryWords.length);
 $("input").value = "logxas";
 $("input").dispatchEvent(new window.Event("input"));
 assert.equal(document.querySelectorAll(".entry").length, 1);
+if (["fr", "ru"].includes(lang)) {
+  // Each language searches only its own meanings.
+  $("input").value = "window";
+  $("input").dispatchEvent(new window.Event("input"));
+  assert.equal(document.querySelectorAll(".entry").length, 0);
+  $("input").value = "logxas";
+  $("input").dispatchEvent(new window.Event("input"));
+}
 click("word:loĝas");
-assert.match($("dialog").textContent, es ? /pequeña ciudad/ : /small town/);
+assert.match($("dialog").textContent, expected.town);
 click("close");
 go("review");
 click("flip");
@@ -107,15 +135,15 @@ for (let i = 0; i < 7; i++) {
   click("flip");
   click("rate:Good");
 }
-assert.match($(".flash").textContent, es ? /al día/ : /All caught up/);
+assert.match($(".flash").textContent, expected.caughtUp);
 go("progress");
-assert.match($(".stats").textContent, es ? /1 de 18/ : /1 of 18/);
+assert.match($(".stats").textContent, expected.one);
 for (let i = 1; i <= 18; i++) {
   go("lesson/" + i);
   complete(i - 1);
 }
 go("progress");
-assert.match($(".stats").textContent, es ? /18 de 18/ : /18 of 18/);
+assert.match($(".stats").textContent, expected.all);
 click("backup");
 const input = $("#restore");
 Object.defineProperty(input, "files", {
@@ -133,7 +161,7 @@ click("restore");
 assert.equal(JSON.parse(localStorage.getItem("verda.v1")).done.length, 0);
 console.log(
   "Pass",
-  es ? "Spanish" : "English",
+  lang,
   "54 exercises, review ratings, undo, saved state, x-system, translation, sentence player, goals and navigation",
 );
 window.close();
