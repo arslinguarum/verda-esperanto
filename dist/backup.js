@@ -1,4 +1,4 @@
-import { lessons, words, wordsIn } from "./course.js";
+import { lessons, words, wordsIn } from "./course.js?v=mc2";
 
 const number = (value) => Number.isFinite(value) && value >= 0;
 const index = (n) => Number.isInteger(n) && n >= 0 && n < lessons.length;
@@ -24,6 +24,12 @@ function context(w, pair) {
   );
 }
 export function validateState(data) {
+  // Ana's older cards now use the library passage, where she still appears.
+  const ana = data?.contexts?.ana;
+  if (object(data?.contexts) && Array.isArray(ana) && ana.length === 2 &&
+      [[0, 0], [1, 0], [2, 0], [2, 5]].some(([i, j]) => ana[0] === i && ana[1] === j)) {
+    data = { ...data, contexts: { ...data.contexts, ana: [8, 1] } };
+  }
   if (
     !object(data) ||
     !index(data.last) ||

@@ -132,3 +132,21 @@ test("new goals never rewrite a successful previous day", () => {
   const yesterday = dateKey(-1);
   assert.equal(streak({ [yesterday]: 300 }, 20, { [yesterday]: 5 }), 1);
 });
+
+test("Marko introduces himself and earlier Ana cards retain a valid context", () => {
+  for (const i of [0, 1]) {
+    assert.match(lessons[i].sentences[0][0], /estas Marko/);
+    assert.match(lessons[i].sentences[0][1], /Marko/);
+    assert.match(spanish[i].lines[0], /Marko/);
+    assert.match(practice[i][0], /Marko/);
+  }
+  for (const pair of [[0, 0], [1, 0], [2, 0], [2, 5]]) {
+    const s = initialState();
+    s.cards.ana = newCard(1);
+    s.contexts.ana = pair;
+    const updated = validateState(s);
+    assert.deepEqual(updated.cards, s.cards);
+    assert.deepEqual(updated.contexts.ana, [8, 1]);
+    assert.deepEqual(validateState(updated), updated);
+  }
+});

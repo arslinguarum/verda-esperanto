@@ -31,7 +31,7 @@ export const lessons = [
     "skribo",
     "Stress the next-to-last syllable. Say sa-LU-ton and MON-do. Each vowel has its own sound. The letter j sounds like the y in yes, so kaj rhymes with sky.",
     [
-      ["Saluton, mondo! Mi estas Ana.", "Hello, world! I’m Ana."],
+      ["Saluton, mondo! Mi estas Marko.", "Hello, world! I’m Marko."],
       [
         "Mi loĝas en malgranda urbo apud lago.",
         "I live in a small town beside a lake.",
@@ -47,19 +47,19 @@ export const lessons = [
       ],
       ["Ĝis revido, amiko!", "Goodbye, friend!"],
     ],
-    "Where does Ana live?",
+    "Where does Marko live?",
     ["In a town beside a lake", "In a big city", "On a boat"],
   ),
   lesson(
     "Nova amiko",
     "A new friend",
-    1,
+    5,
     "pronomoj",
     "Mi means I and vi means you, for one or more people. Add -a to show possession. Mi becomes mia (my), and vi becomes via (your).",
     [
       [
-        "— Saluton! Mia nomo estas Ana. Kiu vi estas?",
-        "“Hello! My name is Ana. Who are you?”",
+        "— Saluton! Mia nomo estas Marko. Kiu vi estas?",
+        "“Hello! My name is Marko. Who are you?”",
       ],
       [
         "— Mi estas Leo. Mi estas nova en la urbo.",
@@ -74,7 +74,7 @@ export const lessons = [
       ["— Tre agrable, Tom!", "“Nice to meet you, Tom!”"],
     ],
     "Who is new in town?",
-    ["Leo", "Ana", "Tom"],
+    ["Leo", "Marko", "Tom"],
   ),
   lesson(
     "En la kafejo",
@@ -84,8 +84,8 @@ export const lessons = [
     "The direct object takes -n. Kafo becomes kafon in Mi volas kafon (I want coffee). After estas you are identifying something, so the noun stays unchanged.",
     [
       [
-        "Ana kaj Leo sidas en la kafejo.",
-        "Ana and Leo are sitting in the café.",
+        "Marko kaj Leo sidas en la kafejo.",
+        "Marko and Leo are sitting in the café.",
       ],
       ["— Ĉu vi volas kafon aŭ teon?", "“Would you like coffee or tea?”"],
       [
@@ -98,8 +98,8 @@ export const lessons = [
         "Here are the coffee and tea. Leo drinks the tea.",
       ],
       [
-        "— Dankon, Ana! La teo estas tre bona.",
-        "“Thank you, Ana! The tea is very good.”",
+        "— Dankon, Marko! La teo estas tre bona.",
+        "“Thank you, Marko! The tea is very good.”",
       ],
     ],
     "What does Leo drink?",

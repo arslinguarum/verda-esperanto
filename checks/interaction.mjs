@@ -85,7 +85,7 @@ complete(0);
 go("course");
 assert.match($(".hero h1").textContent, /Nova amiko/);
 go("vocabulary");
-assert.equal(document.querySelectorAll(".entry").length, 320);
+assert.equal(document.querySelectorAll(".entry").length, 321);
 $("input").value = "logxas";
 $("input").dispatchEvent(new window.Event("input"));
 assert.equal(document.querySelectorAll(".entry").length, 1);
