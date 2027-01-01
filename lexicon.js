@@ -4,6 +4,7 @@ export const glossary = {
   mondo: "world",
   mi: "I",
   estas: "am, is, are",
+  marko: "Marko (a name)",
   ana: "Ana (a name)",
   loĝas: "live, reside",
   en: "in, into",
@@ -322,6 +323,7 @@ export const glossary = {
   volonte: "gladly",
 };
 const names = {
+  marko: "Marko",
   ana: "Ana",
   leo: "Leo",
   tom: "Tom",

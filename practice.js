@@ -1,7 +1,7 @@
 // Each target and distractor pair exercises a pattern from its reading.
 export const practice = [
-  ["Mi ___ Ana.", "estas", "esti", "estanta", "saluton"],
-  ["___ nomo estas Ana.", "Mia", "Mi", "Min", "amiko"],
+  ["Mi ___ Marko.", "estas", "esti", "estanta", "saluton"],
+  ["___ nomo estas Marko.", "Mia", "Mi", "Min", "amiko"],
   ["Mi volas ___ kun lakto.", "kafon", "kafo", "kafoj", "teon"],
   ["La domo estas ___.", "blanka", "blanko", "blankan", "ĉambro"],
   ["Mi aĉetas tri ___ pomojn.", "ruĝajn", "ruĝaj", "ruĝan", "pomojn"],
