@@ -1,10 +1,10 @@
-import { lessons, words, wordsIn } from "./course.js?v=mc4";
+import { lessons, wordsIn } from "./course.js?v=mc5";
+import { formsOf, head } from "./families.js?v=mc5";
 
 const number = (value) => Number.isFinite(value) && value >= 0;
 const index = (n) => Number.isInteger(n) && n >= 0 && n < lessons.length;
 const object = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
 const validGoal = (g) => [5, 10, 15, 20, 30].includes(g);
-const word = (w) => words.includes(w);
 const entries = (data, check) =>
   object(data) &&
   Object.entries(data).every(([key, value]) => check(key, value));
@@ -14,14 +14,41 @@ const unique = (list, check) =>
   list.length === new Set(list).size &&
   list.every(check);
 function context(w, pair) {
-  if (!word(w) || !Array.isArray(pair) || pair.length !== 2) return false;
+  if (!Array.isArray(pair) || pair.length !== 2) return false;
   const [i, j] = pair;
   return (
     index(i) &&
     Number.isInteger(j) &&
     !!lessons[i].sentences[j] &&
-    wordsIn(lessons[i].sentences[j][0]).includes(w)
+    wordsIn(lessons[i].sentences[j][0]).some((x) => formsOf(w).includes(x))
   );
+}
+// Keep one card per dictionary entry and skip words that have left the course.
+// When several forms had cards, the longest interval wins and reviews add up.
+function groupWords({ cards, known, contexts }) {
+  const grouped = {},
+    source = {},
+    examples = {};
+  for (const [w, card] of Object.entries(cards)) {
+    const h = head(w);
+    if (!h) continue;
+    const previous = grouped[h];
+    const better = !previous || card.interval > previous.interval;
+    if (better) source[h] = w;
+    grouped[h] = {
+      ...(better ? card : previous),
+      reviews: card.reviews + (previous?.reviews ?? 0),
+    };
+  }
+  for (const h of Object.keys(grouped)) {
+    const pair = contexts[source[h]];
+    if (context(h, pair)) examples[h] = pair;
+  }
+  return {
+    cards: grouped,
+    known: [...new Set(known.map(head))].filter((h) => h && !grouped[h]),
+    contexts: examples,
+  };
 }
 // Move examples from revised sentences without changing review intervals.
 const revisedContexts = [
@@ -56,11 +83,10 @@ export function validateState(data) {
     !validGoal(data.goal) ||
     (data.started != null && !index(data.started)) ||
     !unique(data.done, index) ||
-    !unique(data.known, word) ||
+    !unique(data.known, (w) => typeof w === "string") ||
     !entries(
       data.cards,
       (w, c) =>
-        word(w) &&
         !data.known.includes(w) &&
         object(c) &&
         number(c.due) &&
@@ -71,7 +97,7 @@ export function validateState(data) {
         number(c.interval) &&
         number(c.reviews),
     ) ||
-    !entries(data.contexts, context) ||
+    !object(data.contexts) ||
     !entries(data.activity, (k, v) => date(k) && number(v)) ||
     !entries(
       data.steps ?? {},
@@ -95,14 +121,12 @@ export function validateState(data) {
     speed,
   } = data;
   return {
-    cards,
-    known,
+    ...groupWords({ cards, known, contexts }),
     done,
     last,
     started,
     goal,
     activity,
-    contexts,
     steps: steps ?? {},
     goals: goals ?? {},
     speed: speed ?? 1,
@@ -114,13 +138,15 @@ export function parseBackup(text) {
   return validateState(file.progress);
 }
 export function download(state) {
-  const data = JSON.stringify({ format: "verda-1", progress: state });
+  saveFile(JSON.stringify({ format: "verda-1", progress: state }), "Verda-");
+}
+export function saveFile(data, prefix) {
   const url = URL.createObjectURL(
     new Blob([data], { type: "application/json" }),
   );
   const a = document.createElement("a");
   a.href = url;
-  a.download = "Verda-" + new Date().toISOString().slice(0, 10) + ".json";
+  a.download = prefix + new Date().toISOString().slice(0, 10) + ".json";
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }

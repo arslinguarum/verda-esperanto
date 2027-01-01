@@ -29,7 +29,7 @@ export const lessons = [
     "Hello, world!",
     0,
     "skribo",
-    "Stress the next-to-last syllable. Say sa-LU-ton and MON-do. Each vowel has its own sound. The letter j sounds like the y in yes, so kaj rhymes with sky.",
+    "Stress the next-to-last syllable. Say sa-LU-ton and MON-do. Each vowel has its own sound. The letter j sounds like the y in yes, so kaj rhymes with sky. The table shows the other letters that may be new to you.",
     [
       ["Saluton, mondo! Mi estas Marko.", "Hello, world! I’m Marko."],
       [
@@ -110,7 +110,7 @@ export const lessons = [
     "My home",
     11,
     "adjektivoj",
-    "Adjectives end in -a. They can come before a noun (blanka domo) or describe it after estas (la domo estas blanka). Esperanto has no word for a or an.",
+    "Adjectives end in -a. They can come before a noun (blanka domo) or describe it after estas (la domo estas blanka). Esperanto has no word for a or an. Put mal- before a word to form its opposite, so granda is big and malgranda is small.",
     [
       [
         "Mi loĝas en blanka domo kun mia familio.",
@@ -142,7 +142,7 @@ export const lessons = [
     "At the market",
     12,
     "singularo_pluralo",
-    "Add -j to nouns and their adjectives for the plural. A red apple is ruĝa pomo. Two red apples are du ruĝaj pomoj. For plural direct objects, place -n after -j.",
+    "Add -j to nouns and their adjectives for the plural. A red apple is ruĝa pomo. Two red apples are du ruĝaj pomoj. For plural direct objects, place -n after -j. After en, -n also shows movement. En la korbo means in the basket and en la korbon means into the basket.",
     [
       ["Hodiaŭ ni estas ĉe la merkato.", "Today we’re at the market."],
       [
@@ -312,7 +312,7 @@ export const lessons = [
         "Two children are sitting on the soft grass.",
       ],
       [
-        "Ili kolektas florojn por sia patrino.",
+        "Ili plukas florojn por sia patrino.",
         "They are picking flowers for their mother.",
       ],
       [
@@ -437,7 +437,7 @@ export const lessons = [
       ],
       ["Leo kunportos sian novan fotilon.", "Leo will bring his new camera."],
       [
-        "Se la suno brilos, ni povos vidi la lagon de la monto.",
+        "Se la suno brilos, ni povos vidi la lagon de sur la monto.",
         "If the sun shines, we’ll be able to see the lake from the mountain.",
       ],
       [
@@ -524,7 +524,7 @@ export const lessons = [
       ],
       ["Ana demandis, ĉu ĉi tiu korbo apartenas al la virino.", "Ana asked if the basket belonged to the woman."],
       [
-        "La virino diris, ke ĝi estas la korbo, kiun ŝi perdis hodiaŭ.",
+        "La virino diris, ke ĝi estas la korbo, kiun ŝi perdis tiun tagon.",
         "The woman said it was the basket she had lost that day.",
       ],
       [
@@ -571,6 +571,16 @@ export const lessons = [
     "What will the new friends do together?",
     ["Read", "Travel abroad", "Make soup"],
   ),
+];
+// Letter, approximate sound and a recorded example.
+export const letters = [
+  ["c", "ts in cats", "citrono"],
+  ["ĉ", "ch in chair", "ĉambro"],
+  ["ĝ", "j in jam", "ĝardeno"],
+  ["ĥ", "ch in Scottish loch", "eĥo"],
+  ["ĵ", "s in pleasure", "ĵurnalo"],
+  ["ŝ", "sh in shoe", "ŝatas"],
+  ["ŭ", "w in now", "ankaŭ"],
 ];
 export const wordsIn = (text) => text.toLowerCase().match(/\p{L}+/gu) ?? [];
 export const words = [
