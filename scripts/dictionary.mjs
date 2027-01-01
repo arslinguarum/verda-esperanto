@@ -133,6 +133,13 @@ for (const line of (await source(espdic)).split(/\r?\n/)) {
     if (!english.has(word.toLowerCase())) more.set(word, new Set([meaning]));
 }
 const extras = { en: more, es: extra };
+// Spanish translations written by an AI model, edited by hand in es-ai.json.
+// A person's translation replaces them as soon as a source has one.
+const aiFile = "dist/dictionary/es-ai.json";
+const generated = JSON.parse(fs.readFileSync(aiFile, "utf8")).filter(
+  ([word, article]) => !indexes.es.has(word + "|" + article) && !extra.has(word),
+);
+const covered = new Set(generated.map(([word, article]) => word + "|" + article));
 
 for (const lang of languages) {
   const entries = [...indexes[lang].values()].map(({ word, article, senses }) => [
@@ -147,7 +154,8 @@ for (const lang of languages) {
     if (
       !indexes[lang].has(key) &&
       others.every((index) => index.has(key)) &&
-      !extras[lang]?.has(word)
+      !extras[lang]?.has(word) &&
+      !(lang === "es" && covered.has(key))
     )
       entries.push([word, article, ""]);
   write(lang, entries);
@@ -155,6 +163,7 @@ for (const lang of languages) {
 const rows = (words) =>
   [...words].map(([word, glosses]) => [word, [...glosses].join("; ")]);
 write("es-wiktionary", rows(extra));
+write("es-ai", generated);
 write("en-espdic", rows(more));
 fs.writeFileSync(
   "dist/dictionary/LICENSE-GPL-2.0.txt",

@@ -149,6 +149,12 @@ assert.match($(".term").textContent, /^loĝi/);
 search({ en: "elephant", es: "elefante", fr: "éléphant", ru: "слон" }[lang]);
 assert.match($(".term").textContent, /^elefanto/);
 assert.equal(document.querySelectorAll(".entry").length, 0);
+// Only Spanish has generated translations, and each one says so.
+search("trista");
+assert.match($(".term").textContent, /^trista/);
+if (lang === "es")
+  assert.match($(".term small").textContent, /generada por IA/);
+else assert.equal($(".term small"), null);
 search("<b>zz");
 assert.equal(document.querySelectorAll(".term").length, 0);
 search("");

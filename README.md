@@ -48,9 +48,9 @@ Following the [T3 Code project guidance](https://github.com/pingdotgg/t3code/blo
 | English | about 68,700 | Reta Vortaro, ESPDIC |
 | French | about 30,000 | Reta Vortaro |
 | Russian | about 21,300 | Reta Vortaro |
-| Spanish | about 16,000 | Reta Vortaro, Spanish Wiktionary |
+| Spanish | about 16,000, plus 5,900 generated | Reta Vortaro, Spanish Wiktionary, AI translation |
 
-The translations come from the sources as they are, without machine translation. `node scripts/dictionary.mjs ../dictionary-sources` downloads the sources and rebuilds the files.
+The translations come from the sources as they are, except `es-ai.json`. Claude, a model by Anthropic, wrote it for the words that English, French and Russian translate and Spanish doesn’t, based on the Esperanto word and its English and French translations. Each of those entries says “Traducción generada por IA” on the site, ranks after equal matches by people, and gives way when a source adds its own translation. The model checked a random sample of 120 against Reta Vortaro’s definitions and found one wrong and one incomplete. It also checked every word with two dictionary entries, about 70, and found three wrong. All five are corrected. No person has reviewed them. `node scripts/dictionary.mjs ../dictionary-sources` downloads the sources and rebuilds the files.
 
 ## Teaching sources
 
@@ -64,6 +64,6 @@ Original illustrations were generated for Verda. Recordings use [Voĉo](https://
 
 - Verda’s software, scripts, tests and documentation use the [MIT License](LICENSE).
 - The lesson text, translations, exercises, vocabulary data, illustrations and synthesized recordings are available under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) to the extent rights apply. This includes course data embedded in JavaScript files. Credit Verda contributors, preserve the source credits above, link the license, indicate changes and share adaptations under the same terms.
-- The general dictionary keeps its sources’ terms, file by file. `en.json`, `es.json`, `fr.json` and `ru.json` in `dist/dictionary/` are adapted from [Reta Vortaro](https://reta-vortaro.de/) under the [GNU GPL 2.0](dist/dictionary/LICENSE-GPL-2.0.txt). `es-wiktionary.json` is adapted from [Spanish Wiktionary](https://es.wiktionary.org/) through [Kaikki.org](https://kaikki.org/eswiktionary/Esperanto/) under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). `en-espdic.json` is adapted from [ESPDIC](http://www.denisowski.org/Esperanto/ESPDIC/espdic_readme.html) by Paul Denisowski under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). See the [notice](dist/dictionary/NOTICE.txt) for the changes.
+- The general dictionary keeps its sources’ terms, file by file. `en.json`, `es.json`, `fr.json` and `ru.json` in `dist/dictionary/` are adapted from [Reta Vortaro](https://reta-vortaro.de/) under the [GNU GPL 2.0](dist/dictionary/LICENSE-GPL-2.0.txt). `es-ai.json` derives from Reta Vortaro and has the same license. `es-wiktionary.json` is adapted from [Spanish Wiktionary](https://es.wiktionary.org/) through [Kaikki.org](https://kaikki.org/eswiktionary/Esperanto/) under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). `en-espdic.json` is adapted from [ESPDIC](http://www.denisowski.org/Esperanto/ESPDIC/espdic_readme.html) by Paul Denisowski under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). See the [notice](dist/dictionary/NOTICE.txt) for the changes.
 - Yeseva One, used for titles, has the [SIL Open Font License 1.1](dist/assets/yeseva-license.txt).
 - DM Sans uses the [SIL Open Font License 1.1](dist/assets/font-license.txt). Onest, used for Cyrillic, has the [same license](dist/assets/onest-license.txt). The [Lucide and Feather notices](dist/assets/icons-license.txt) cover the icon set. External reference sites retain their own licenses.

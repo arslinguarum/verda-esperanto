@@ -1100,6 +1100,10 @@ main > .heading:not(.study) {
   border-top: 1px solid var(--line);
   overflow-wrap: anywhere;
 }
+.term small {
+  display: block;
+  margin-top: 2px;
+}
 .empty {
   padding: 40px 0;
   text-align: center;

@@ -181,6 +181,19 @@ test("the general dictionary finds words both ways and never mixes languages", (
   assert.equal(first(load("fr"), "fenetre"), "fenestro");
   assert.equal(first(load("es-wiktionary"), "sana"), "sana");
   assert.equal(first(load("en-espdic"), "cobweb"), "aranereto");
+  // A generated translation never covers or outranks one written by a person.
+  assert.ok(spanish.every((e) => e.meaning && !e.generated));
+  const human = new Set([...spanish, ...load("es-wiktionary")].map((e) => e.word + "|" + e.link));
+  const rows = JSON.parse(fs.readFileSync("dist/dictionary/es-ai.json", "utf8"));
+  const ai = prepare(rows, true);
+  assert.ok(ai.length > 5800);
+  for (const { word, meaning, link, generated } of ai) {
+    assert.ok(word && meaning && generated && !human.has(word + "|" + link), word);
+    assert.doesNotMatch(word + meaning, /<\w|&\w+;|\n|\p{Script=Cyrillic}/u);
+  }
+  const both = searchDictionary([...ai, ...spanish], "triste");
+  assert.equal(both[0].generated, false);
+  assert.ok(both.some((e) => e.word === "trista" && e.generated));
 });
 test("backup round-trip, legacy migration and invalid import protection", () => {
   const state = initialState();

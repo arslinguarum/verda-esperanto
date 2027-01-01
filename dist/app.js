@@ -504,6 +504,8 @@ function showResults() {
 const escape = (text) =>
   text.replace(/[&<>"]/g, (char) => `&#${char.charCodeAt(0)};`);
 const shown = 40;
+// Only Spanish has generated translations.
+const generatedLabel = "Traducción generada por IA";
 function showGeneral() {
   const box = $("#general");
   if (!box) return;
@@ -528,8 +530,8 @@ function showGeneral() {
     (found
       .slice(0, shown)
       .map(
-        ({ word, meaning, link: url }) =>
-          `<div class="term"><strong lang="eo">${escape(word)}</strong><span>${meaning ? escape(meaning) : `<i>${t("No translation yet. The link has a definition in Esperanto.")}</i>`}</span>${url ? `<a class="subtle" href="${escape(url)}" target="_blank" rel="noreferrer" aria-label="${t("Full entry")} · ${escape(word)}" title="${t("Full entry")}">${icon("external-link", 17)}</a>` : ""}</div>`,
+        ({ word, meaning, generated, link: url }) =>
+          `<div class="term"><strong lang="eo">${escape(word)}</strong><span>${meaning ? escape(meaning) : `<i>${t("No translation yet. The link has a definition in Esperanto.")}</i>`}${generated ? `<small>${generatedLabel}</small>` : ""}</span>${url ? `<a class="subtle" href="${escape(url)}" target="_blank" rel="noreferrer" aria-label="${t("Full entry")} · ${escape(word)}" title="${t("Full entry")}">${icon("external-link", 17)}</a>` : ""}</div>`,
       )
       .join("") || `<p class="empty">${t("No matching words.")}</p>`) +
     (found.length > shown
@@ -600,7 +602,7 @@ function showModal(contents) {
 const supplement =
   {
     en: `<p>ESPDIC by Paul Denisowski adds more English words, under CC BY 3.0. ${link("http://www.denisowski.org/Esperanto/ESPDIC/espdic_readme.html", "ESPDIC")}</p>`,
-    es: `<p>El Wikcionario en español completa algunas palabras, con licencia CC BY-SA 4.0. ${link("https://es.wiktionary.org/wiki/Categor%C3%ADa:Esperanto", "Wikcionario")}</p>`,
+    es: `<p>El Wikcionario en español completa algunas palabras, con licencia CC BY-SA 4.0. ${link("https://es.wiktionary.org/wiki/Categor%C3%ADa:Esperanto", "Wikcionario")}</p><p>Unas 5.900 palabras más llevan la marca «${generatedLabel}». Las tradujo Claude, un modelo de Anthropic, a partir del esperanto y de las traducciones al inglés y al francés de Reta Vortaro. Solo se revisó una muestra, así que pueden tener errores. ${link("https://github.com/arslinguarum/verda-esperanto/issues", "Avisar de un error")}</p>`,
   }[lang] ?? "";
 function sources() {
   showModal(`<h2>${t("Course resources")}</h2>
