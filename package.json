@@ -4,7 +4,7 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "test": "node course.test.mjs && node checks/interaction.mjs en && node checks/interaction.mjs es && node checks/recovery.mjs",
+    "test": "node course.test.mjs && node checks/interaction.mjs en && node checks/interaction.mjs es && node checks/interaction.mjs fr && node checks/interaction.mjs ru && node checks/recovery.mjs",
     "audio": "node scripts/audio.mjs"
   },
   "devDependencies": {

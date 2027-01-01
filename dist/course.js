@@ -22,6 +22,10 @@ function lesson(
 ) {
   return { title, subtitle, image, topic, tip, sentences, question, choices };
 }
+// The same lesson in another language, line by line.
+export function reading(subtitle, tip, lines, question, ...choices) {
+  return { subtitle, tip, lines, question, choices };
+}
 // Each set of choices starts with the correct answer. The reader varies its position.
 export const lessons = [
   lesson(
