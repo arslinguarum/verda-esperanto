@@ -35,6 +35,8 @@ import {
   minute,
   day,
 } from "./study.js?v=mc7";
+import { createAccount } from "./account.js?v=mc7";
+import { accountConfig } from "./account-config.js?v=mc7";
 
 const $ = (selector) => document.querySelector(selector);
 const main = $("main"),
@@ -100,6 +102,10 @@ try {
   );
 }
 function save() {
+  persist();
+  account.changed();
+}
+function persist() {
   dirty = false;
   if (!canSave) return;
   try {
@@ -133,15 +139,18 @@ function syncFromStorage() {
   state = next;
   if (!changed) return;
   undo = null;
+  redraw();
+  if (page === "lesson") {
+    refreshSelection();
+    if (newStep) renderQuiz();
+  }
+}
+function redraw() {
   header();
   if (page === "course") course();
   if (page === "vocabulary") vocabulary();
   if (page === "review") review();
   if (page === "progress") progress();
-  if (page === "lesson") {
-    refreshSelection();
-    if (newStep) renderQuiz();
-  }
 }
 let page,
   unit = Math.floor(state.last / 6),
@@ -554,7 +563,7 @@ function progress() {
     (sum, c) => sum + c.reviews,
     0,
   );
-  main.innerHTML = `<div class="heading"><h1>${t("Your progress")}</h1><p>${t("Reach your daily study goal to keep your streak going.")}</p></div>
+  main.innerHTML = `<div class="heading"><h1>${t("Your progress")}</h1><p>${t("Reach your daily study goal to keep your streak going.")}</p>${account.summary()}</div>
  <div class="layout"><section class="box stats"><h2>${t("Course progress")}</h2>
  <p>${state.done.length} ${t("of 18 lessons completed")}</p>
  ${units
@@ -709,8 +718,11 @@ document.addEventListener("click", (e) => {
       break;
     case "settings":
       showModal(
-        `<h2>${t("Study settings")}</h2><p>${t("Your progress is saved in this browser.")}</p><div class="stack">${click("goal", icon("target") + " " + t("Daily goal") + " · " + state.goal + " " + t("min"), "outline")}${click("backup", icon("folder-open") + " " + t("Backup and restore"), "outline")}${click("sources", icon("book-open") + " " + t("Course resources"), "outline")}</div>`,
+        `<h2>${t("Study settings")}</h2>${account.summary() || `<p>${t("Your progress is saved in this browser.")}</p>`}<div class="stack">${click("goal", icon("target") + " " + t("Daily goal") + " · " + state.goal + " " + t("min"), "outline")}${click("backup", icon("folder-open") + " " + t("Backup and restore"), "outline")}${click("sources", icon("book-open") + " " + t("Course resources"), "outline")}</div>`,
       );
+      break;
+    case "account":
+      account.act(arg);
       break;
     case "sources":
       sources();
@@ -846,6 +858,38 @@ document.addEventListener("change", (e) => {
     unit = Number(e.target.value);
     course();
   }
+});
+const copy = (data) => JSON.parse(JSON.stringify(data));
+const account = createAccount({
+  config: canSave ? accountConfig : null,
+  lang,
+  validate: validateState,
+  initial: () => validateState(initialState()),
+  click,
+  showModal,
+  app: {
+    // The newest progress from any tab, with this tab's unsaved study time.
+    read() {
+      syncFromStorage();
+      persist();
+      return validateState(copy(state));
+    },
+    write(next) {
+      const searching = document.activeElement?.type === "search";
+      localStorage.setItem(storageKey, JSON.stringify(next));
+      syncFromStorage();
+      if (searching) $('input[type="search"]')?.focus();
+    },
+    replace(next) {
+      state = copy(next);
+      unit = Math.floor(state.last / 6);
+      persist();
+      // Redraw behind the open dialog.
+      undo = null;
+      if (page === "lesson") location.hash = "course";
+      else redraw();
+    },
+  },
 });
 function route() {
   const [name, id] = location.hash.slice(1).split("/");

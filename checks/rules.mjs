@@ -1,0 +1,23 @@
+// Checks firestore.rules against the local emulators. See docs/accounts.md.
+import fs from 'node:fs';
+const P='demo-verda',A='http://127.0.0.1:9099',F=`http://127.0.0.1:8080/v1/projects/${P}/databases/(default)/documents/progress`;
+const user=async n=>{const r=await fetch(`${A}/identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=x`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({postBody:`id_token=${encodeURIComponent(JSON.stringify({sub:n,email:n+'@example.test',email_verified:true}))}&providerId=google.com`,requestUri:'http://localhost',returnSecureToken:true})});return r.json()};
+const a=await user('ana'),b=await user('beto');
+const url=`http://127.0.0.1:8080/v1/projects/${P}/databases/(default)/documents:commit`;
+const write=async(tok,uid,fields,ts=true)=>(await fetch(url,{method:'POST',headers:tok?{authorization:'Bearer '+tok}:{},body:JSON.stringify({writes:[{update:{name:`projects/${P}/databases/(default)/documents/progress/${uid}`,fields},...(ts?{updateTransforms:[{fieldPath:'updated',setToServerValue:'REQUEST_TIME'}]}:{})}]})})).status;
+const S=s=>({stringValue:s}),ok={id:S('1'),progress:S('{}')};
+const get=async(tok,p)=>(await fetch(F+p,{headers:tok?{authorization:'Bearer '+tok}:{}})).status;
+const del=async(tok,p)=>(await fetch(F+p,{method:'DELETE',headers:tok?{authorization:'Bearer '+tok}:{}})).status;
+const t=(n,g,w)=>{console.log(g===w?'ok  ':'FAIL',n,g);if(g!==w)process.exitCode=1};
+t('own write',await write(a.idToken,a.localId,ok),200);
+t('own read',await get(a.idToken,'/'+a.localId),200);
+t('other read',await get(b.idToken,'/'+a.localId),403);
+t('other write',await write(b.idToken,a.localId,ok),403);
+t('other delete',await del(b.idToken,'/'+a.localId),403);
+t('anonymous read',await get(null,'/'+a.localId),403);
+t('anonymous write',await write(null,a.localId,ok),403);
+t('list',await get(a.idToken,''),403);
+t('extra field',await write(a.idToken,a.localId,{...ok,x:S('1')}),403);
+t('huge',await write(a.idToken,a.localId,{...ok,progress:S('x'.repeat(400001))}),403);
+t('no time',await write(a.idToken,a.localId,ok,false),403);
+t('own delete',await del(a.idToken,'/'+a.localId),200);

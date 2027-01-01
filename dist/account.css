@@ -1,0 +1,40 @@
+/* The account panel and its status line. Colors come from style.css. */
+.accountSummary {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+}
+.accountSummary button {
+  justify-content: center;
+}
+.heading .accountSummary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.accountLine,
+.accountStatus {
+  color: var(--muted);
+}
+.account .stack .muted {
+  margin: 0 0 8px;
+  font-size: 0.875rem;
+}
+.account button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.accountNotice {
+  margin: 16px 0;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.accountNotice summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.accountNotice h3 {
+  margin: 14px 0 2px;
+  font-size: 1rem;
+}
