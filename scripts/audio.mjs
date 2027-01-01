@@ -11,6 +11,16 @@ import { pathToFileURL } from "node:url";
 
 import { lessons, words } from "../dist/course.js";
 
+import { timing } from "../dist/timing.js";
+
+// Reviewed recordings include manual edits. Only replace explicit targets.
+const names = [...words, ...lessons.map((_, i) => "lesson" + i)];
+const args = process.argv.slice(2);
+const selected = new Set(args.length === 1 && args[0] === "--all" ? names : args);
+if (!selected.size || [...selected].some(id => !names.includes(id))) {
+  throw Error("Specify recording IDs, e.g. npm run audio -- lesson0 mondo, or --all");
+}
+
 const engine = resolve(process.env.VOCO_DIR || "../voco", "motor.mjs");
 const { synthesize } = await import(pathToFileURL(engine).href);
 
@@ -67,6 +77,12 @@ function encode(name, pcm) {
 try {
   const timings = [];
   for (const [i, lesson] of lessons.entries()) {
+    if (!selected.has("lesson" + i)) {
+      if (timing[i]?.length !== lesson.sentences.length)
+        throw Error("Include lesson" + i + " to rebuild its timestamps");
+      timings.push("  [" + timing[i].map(n => n || "0.0").join(", ") + "],");
+      continue;
+    }
     const segments = [];
     const starts = [];
     let length = 0;
@@ -82,20 +98,16 @@ try {
     console.log("Lesson", i + 1, length / (rate * bytesPerSample));
     timings.push("  [" + starts.join(", ") + "],");
   }
-  for (const word of words) encode(word, await speak(word, 0.88));
+  for (const word of words) if (selected.has(word)) encode(word, await speak(word, 0.88));
   mkdirSync(folder, { recursive: true });
-  for (const name of [...words, ...lessons.map((_, i) => "lesson" + i)]) {
+  for (const name of selected) {
     copyFileSync(work + "/" + name + ".mp3", folder + "/" + name + ".mp3");
   }
   writeFileSync(
     "dist/timing.js",
     "export const timing = [\n" + timings.join("\n") + "\n];\n",
   );
-  console.log(
-    "Rendered %d lessons and %d words.",
-    lessons.length,
-    words.length,
-  );
+  console.log("Rendered", [...selected].join(", "));
 } finally {
   rmSync(work, { recursive: true, force: true });
 }

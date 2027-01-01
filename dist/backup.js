@@ -1,4 +1,4 @@
-import { lessons, words, wordsIn } from "./course.js?v=mc3";
+import { lessons, words, wordsIn } from "./course.js?v=mc4";
 
 const number = (value) => Number.isFinite(value) && value >= 0;
 const index = (n) => Number.isInteger(n) && n >= 0 && n < lessons.length;

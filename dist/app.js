@@ -1,6 +1,6 @@
-import { validateState, download, parseBackup } from "./backup.js?v=mc3";
-import { wordsIn, words } from "./course.js?v=mc3";
-import { display, dictionaryLink, lemma } from "./lexicon.js?v=mc3";
+import { validateState, download, parseBackup } from "./backup.js?v=mc4";
+import { wordsIn, words } from "./course.js?v=mc4";
+import { display, dictionaryLink, lemma } from "./lexicon.js?v=mc4";
 import {
   t,
   es,
@@ -10,9 +10,9 @@ import {
   lessons,
   matchesWord,
   searchText,
-} from "./language.js?v=mc3";
-import { practice, isCorrect, choiceOrder } from "./practice.js?v=mc3";
-import { createPlayer } from "./playback.js?v=mc3";
+} from "./language.js?v=mc4";
+import { practice, isCorrect, choiceOrder } from "./practice.js?v=mc4";
+import { createPlayer } from "./playback.js?v=mc4";
 import {
   initialState,
   newCard,
