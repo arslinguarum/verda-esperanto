@@ -1,4 +1,4 @@
-import { timing } from "./timing.js?v=mc3";
+import { timing } from "./timing.js?v=mc4";
 export function lineAt(lesson, seconds) {
   return timing[lesson].findLastIndex((start) => start <= seconds);
 }
@@ -55,7 +55,7 @@ export function createPlayer(onError) {
     clip = line;
     active.classList.add("playing");
     active.setAttribute("aria-pressed", "true");
-    const src = "audio/" + encodeURIComponent(id) + ".mp3?v=mc3";
+    const src = "audio/" + encodeURIComponent(id) + ".mp3?v=mc4";
     try {
       // A server without byte ranges may silently seek to zero on first play.
       // Keep just the most recent passage in a seekable local blob.
