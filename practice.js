@@ -22,7 +22,7 @@ export const practice = [
   ["Morgaŭ ni povos ___ la lagon.", "vidi", "vidos", "vidis", "montoj"],
   ["Kiam? — En majo. ___ ni povos promeni.", "Tiam", "Tie", "Tiu", "leterojn"],
   ["Se mi havus tempon, mi ___ pli.", "legus", "legi", "legu", "ĝardenon"],
-  ["Jen la korbo, ___ mi perdis.", "kiun", "kiu", "kio", "korbo"],
+  ["Jen la korbo, ___ ŝi perdis.", "kiun", "kiu", "kio", "korbo"],
   [
     "Hieraŭ mi lernis. Morgaŭ mi ___ pli.",
     "lernos",

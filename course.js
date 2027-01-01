@@ -53,7 +53,7 @@ export const lessons = [
   lesson(
     "Nova amiko",
     "A new friend",
-    5,
+    9,
     "pronomoj",
     "Mi means I and vi means you, for one or more people. Add -a to show possession. Mi becomes mia (my), and vi becomes via (your).",
     [
@@ -79,7 +79,7 @@ export const lessons = [
   lesson(
     "En la kafejo",
     "At the café",
-    2,
+    10,
     "akuzativo",
     "The direct object takes -n. Kafo becomes kafon in Mi volas kafon (I want coffee). After estas you are identifying something, so the noun stays unchanged.",
     [
@@ -108,7 +108,7 @@ export const lessons = [
   lesson(
     "Mia hejmo",
     "My home",
-    3,
+    11,
     "adjektivoj",
     "Adjectives end in -a. They can come before a noun (blanka domo) or describe it after estas (la domo estas blanka). Esperanto has no word for a or an.",
     [
@@ -131,7 +131,7 @@ export const lessons = [
       ],
       [
         "Ĝi estas nigra. Ĝia nomo estas Nokto.",
-        "It’s black. Its name is Night.",
+        "It’s black. Its name is Nokto (Night).",
       ],
     ],
     "Where is the cat?",
@@ -140,7 +140,7 @@ export const lessons = [
   lesson(
     "Ĉe la merkato",
     "At the market",
-    4,
+    12,
     "singularo_pluralo",
     "Add -j to nouns and their adjectives for the plural. A red apple is ruĝa pomo. Two red apples are du ruĝaj pomoj. For plural direct objects, place -n after -j.",
     [
@@ -166,7 +166,7 @@ export const lessons = [
   lesson(
     "En la parko",
     "In the park",
-    5,
+    13,
     "demandoj_kaj_respondoj",
     "Use ĉu to start a yes-or-no question. For a question about a place, start with kie (where). You only need one question word here.",
     [
@@ -198,7 +198,7 @@ export const lessons = [
   lesson(
     "Bona mateno",
     "A good morning",
-    2,
+    14,
     "verboj",
     "Present-tense verbs end in -as for every subject. Mi legas can mean I read or I am reading. The time expression ĉiumatene tells you this is a habit.",
     [
@@ -259,7 +259,7 @@ export const lessons = [
   lesson(
     "En la biblioteko",
     "At the library",
-    7,
+    15,
     "akuzativo",
     "An adjective describing a direct object also takes -n. In interesan libron both words describe the one thing you are looking for. The article la never changes.",
     [
@@ -279,7 +279,7 @@ export const lessons = [
         "Li montras al ŝi malgrandan verdan libron.",
         "He shows her a small green book.",
       ],
-      ["— Ĉu mi povas legi ĝin hejme?", "“Can I read it at home?”"],
+      ["Ŝi demandas, ĉu ŝi povas legi ĝin hejme.", "She asks if she can read it at home."],
       [
         "— Jes, vi povas prunti ĝin por du semajnoj.",
         "“Yes, you can borrow it for two weeks.”",
@@ -291,7 +291,7 @@ export const lessons = [
   lesson(
     "La ĝardeno",
     "The garden",
-    3,
+    16,
     "singularo_pluralo",
     "Use plural adjectives even after estas. La folioj estas verdaj means the leaves are green. Notice that the verb estas stays the same.",
     [
@@ -326,7 +326,7 @@ export const lessons = [
   lesson(
     "Kion ni manĝu?",
     "What shall we eat?",
-    4,
+    17,
     "verboj",
     "The ending -u can express a suggestion, request or command. Ni kuiru means let’s cook. With a question word, Kion ni manĝu? asks for a suggestion.",
     [
@@ -355,7 +355,7 @@ export const lessons = [
   lesson(
     "Dimanĉa promenado",
     "A Sunday walk",
-    5,
+    18,
     "pronomoj",
     "Si refers back to a third-person subject. Lia hundo is another male’s dog when Tom is the subject. Sia hundo is Tom’s own dog. Add -n in the object sian hundon.",
     [
@@ -384,7 +384,7 @@ export const lessons = [
   lesson(
     "Hieraŭ ĉe la lago",
     "Yesterday at the lake",
-    0,
+    19,
     "verboj",
     "Use -is for a past event or state. Brilas becomes brilis, and estas becomes estis. There is no separate past-tense form for each person.",
     [
@@ -414,12 +414,12 @@ export const lessons = [
       ],
     ],
     "Who stayed on the shore?",
-    ["Tom", "Ana and Leo", "Leo"],
+    ["Tom", "The narrator and Leo", "Leo"],
   ),
   lesson(
     "Morgaŭ en la montoj",
     "Tomorrow in the mountains",
-    6,
+    20,
     "verboj",
     "Swap -as for -os to talk about the future. Ni iros means we will go. After a verb like volas or povos, use the infinitive ending -i for the second action.",
     [
@@ -432,8 +432,8 @@ export const lessons = [
         "We’ll leave early because the journey will be long.",
       ],
       [
-        "Mi prenos akvon, panon kaj tri pomojn.",
-        "I’ll take water, bread and three apples.",
+        "Mi prenos akvon, panon kaj du pomojn.",
+        "I’ll take water, bread and two apples.",
       ],
       ["Leo kunportos sian novan fotilon.", "Leo will bring his new camera."],
       [
@@ -449,9 +449,9 @@ export const lessons = [
     ["The trip will be long", "The train is late", "They want to swim"],
   ),
   lesson(
-    "Letero al amiko",
-    "A letter to a friend",
-    7,
+    "Letero al Ana",
+    "A letter to Ana",
+    21,
     "tabelvortoj",
     "Ki- words often ask a question. Ti- words point to the answer. Kie pairs with tie (there), and kiam with tiam (then). Add ĉi for nearness, as in ĉi tie (here).",
     [
@@ -477,7 +477,7 @@ export const lessons = [
   lesson(
     "Se mi havus tempon",
     "If I had time",
-    3,
+    22,
     "verboj",
     "Use -us to imagine a situation. In Se mi havus tempon, mi legus, both verbs take -us. The ending expresses a condition, without fixing the time.",
     [
@@ -506,7 +506,7 @@ export const lessons = [
   lesson(
     "La perdita korbo",
     "The lost basket",
-    4,
+    23,
     "tabelvortoj",
     "Kiu can join a description to a person or thing. In la virino, kiu serĉas, kiu is the subject. In la korbo, kiun ŝi serĉas, kiun is the object, so it takes -n.",
     [
@@ -522,10 +522,10 @@ export const lessons = [
         "Ŝi vidis virinon, kiu serĉis ion sub la benko.",
         "She saw a woman who was looking for something under the bench.",
       ],
-      ["— Ĉu ĉi tiu korbo estas via?", "“Is this basket yours?”"],
+      ["Ana demandis, ĉu ĉi tiu korbo apartenas al la virino.", "Ana asked if the basket belonged to the woman."],
       [
-        "— Jes! Ĝi estas la korbo, kiun mi perdis hodiaŭ.",
-        "“Yes! It’s the basket that I lost today.”",
+        "La virino diris, ke ĝi estas la korbo, kiun ŝi perdis hodiaŭ.",
+        "The woman said it was the basket she had lost that day.",
       ],
       [
         "La virino dankis ŝin kaj donis al ŝi ruĝan pomon.",
@@ -538,7 +538,7 @@ export const lessons = [
   lesson(
     "Ĝis la revido!",
     "See you again!",
-    1,
+    24,
     "verboj",
     "Follow the time changes in this story. Lernis looks back, lernas describes the present, and lernos looks ahead. Try retelling the story from Ana’s point of view using mi.",
     [
@@ -559,14 +559,14 @@ export const lessons = [
         "Today she meets a new friend by the lake.",
       ],
       [
-        "— Saluton! Ĉu vi ankaŭ lernas Esperanton?",
-        "“Hello! Are you learning Esperanto too?”",
+        "Ana demandas, ĉu li ankaŭ lernas Esperanton.",
+        "Ana asks if he is learning Esperanto too.",
       ],
       [
         "— Jes, kaj morgaŭ mi lernos pli. Ĉu ni legu kune?",
         "“Yes, and tomorrow I’ll learn more. Shall we read together?”",
       ],
-      ["— Volonte! Ĝis la revido!", "“Gladly! See you again!”"],
+      ["Ana volonte akceptas. Ĝis la revido!", "Ana gladly agrees. See you again!"],
     ],
     "What will the new friends do together?",
     ["Read", "Travel abroad", "Make soup"],

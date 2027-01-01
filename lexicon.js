@@ -20,7 +20,7 @@ export const glossary = {
   esperanton: "Esperanto (object)",
   kaj: "and",
   vi: "you",
-  ĉu: "introduces a yes-or-no question",
+  ĉu: "whether, or introduces a yes-or-no question",
   ankaŭ: "also, too",
   bone: "well, fine",
   ĝis: "until",
@@ -71,6 +71,11 @@ export const glossary = {
   ĝi: "it",
   nigra: "black",
   ĝia: "its",
+  demandis: "asked",
+  apartenas: "belongs to",
+  diris: "said",
+  ke: "that (introducing a clause)",
+  akceptas: "accepts, agrees",
   nokto: "night",
   hodiaŭ: "today",
   ni: "we",
@@ -323,6 +328,7 @@ export const glossary = {
   volonte: "gladly",
 };
 const names = {
+  nokto: "Nokto",
   marko: "Marko",
   ana: "Ana",
   leo: "Leo",
@@ -339,6 +345,7 @@ export function display(word) {
 }
 export function lemma(word) {
   const special = {
+    nokto: "nokto",
     ĝin: "ĝi",
     ŝin: "ŝi",
     kion: "kio",

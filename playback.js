@@ -1,4 +1,4 @@
-import { timing } from "./timing.js?v=mc2";
+import { timing } from "./timing.js?v=mc3";
 export function lineAt(lesson, seconds) {
   return timing[lesson].findLastIndex((start) => start <= seconds);
 }
@@ -6,6 +6,9 @@ export function createPlayer(onError) {
   const audio = new Audio();
   let active = null,
     frame,
+    cachedId,
+    cachedURL,
+    pending,
     passage,
     clip,
     version = 0;
@@ -19,6 +22,8 @@ export function createPlayer(onError) {
   function stop() {
     version++;
     cancelAnimationFrame(frame);
+    pending?.abort();
+    pending = undefined;
     audio.pause();
     active?.classList.remove("playing");
     active?.setAttribute("aria-pressed", "false");
@@ -38,9 +43,9 @@ export function createPlayer(onError) {
   }
   audio.onended = stop;
   audio.ontimeupdate = () => {
-    if (active && passage !== undefined) sync();
+    if (active && !audio.paused && !audio.seeking && passage !== undefined) sync();
   };
-  function play(id, btn, speed = 1, line) {
+  async function play(id, btn, speed = 1, line) {
     const toggling = active === btn;
     stop();
     if (toggling) return;
@@ -50,20 +55,32 @@ export function createPlayer(onError) {
     clip = line;
     active.classList.add("playing");
     active.setAttribute("aria-pressed", "true");
-    audio.src = "audio/" + encodeURIComponent(id) + ".mp3?v=mc2";
-    audio.playbackRate = speed;
-    if (line !== undefined) audio.currentTime = timing[passage][line];
-    audio
-      .play()
-      .then(() => {
-        if (session === version) sync();
-      })
-      .catch(() => {
-        if (session === version) {
-          stop();
-          onError();
-        }
-      });
+    const src = "audio/" + encodeURIComponent(id) + ".mp3?v=mc3";
+    try {
+      // A server without byte ranges may silently seek to zero on first play.
+      // Keep just the most recent passage in a seekable local blob.
+      if (line > 0 && cachedId !== id) {
+        pending = new AbortController();
+        const response = await fetch(src, { signal: pending.signal });
+        if (!response.ok) throw Error("Audio unavailable");
+        const blob = await response.blob();
+        if (session !== version) return;
+        pending = undefined;
+        if (cachedURL) URL.revokeObjectURL(cachedURL);
+        cachedURL = URL.createObjectURL(blob);
+        cachedId = id;
+      }
+      audio.src = cachedId === id ? cachedURL : src;
+      audio.playbackRate = speed;
+      if (line !== undefined) audio.currentTime = timing[passage][line];
+      await audio.play();
+      if (session === version) sync();
+    } catch {
+      if (session === version) {
+        stop();
+        onError();
+      }
+    }
   }
   return {
     play,

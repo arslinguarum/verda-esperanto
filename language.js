@@ -2,9 +2,9 @@ import {
   lessons as original,
   units as unitNames,
   grammar as topics,
-} from "./course.js?v=mc2";
-import { glossary as glossaryEN } from "./lexicon.js?v=mc2";
-import { spanish, unitsES, grammarES, glossaryES } from "./spanish.js?v=mc2";
+} from "./course.js?v=mc3";
+import { glossary as glossaryEN } from "./lexicon.js?v=mc3";
+import { spanish, unitsES, grammarES, glossaryES } from "./spanish.js?v=mc3";
 
 let choice;
 try {
