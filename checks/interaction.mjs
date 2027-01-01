@@ -28,6 +28,7 @@ const expected = {
   },
 }[lang];
 localStorage.setItem("verda.language", lang);
+let offline = true;
 const previous = initialState();
 localStorage.setItem("verda.v1", JSON.stringify(previous));
 Object.assign(globalThis, {
@@ -39,6 +40,10 @@ Object.assign(globalThis, {
   fetch: async (src) => {
     const file = new URL(src, location.href).pathname;
     const bytes = fs.readFileSync("dist" + file);
+    if (file.endsWith(".json")) {
+      if (offline) return { ok: false, status: 503 };
+      return { ok: true, json: async () => JSON.parse(bytes) };
+    }
     return { ok: true, blob: async () => new Blob([bytes], { type: "audio/mpeg" }) };
   },
   matchMedia: () => ({ matches: lang !== "en" }),
@@ -123,6 +128,31 @@ if (["fr", "ru"].includes(lang)) {
   $("input").value = "logxas";
   $("input").dispatchEvent(new window.Event("input"));
 }
+// The general dictionary loads on demand and leaves saved progress alone.
+const progressBefore = localStorage.getItem("verda.v1");
+const settle = () => new Promise((done) => setTimeout(done, 400));
+const search = (text) => {
+  $("input").value = text;
+  $("input").dispatchEvent(new window.Event("input"));
+};
+await settle();
+assert.ok($('[data-action="retry"]'), "a failed download can be retried");
+offline = false;
+click("retry");
+await settle();
+assert.match($(".term").textContent, /^loĝi/);
+search({ en: "elephant", es: "elefante", fr: "éléphant", ru: "слон" }[lang]);
+assert.match($(".term").textContent, /^elefanto/);
+assert.equal(document.querySelectorAll(".entry").length, 0);
+search("<b>zz");
+assert.equal(document.querySelectorAll(".term").length, 0);
+search("");
+assert.equal($("#general").textContent, "");
+click("word:loĝas");
+click("find:loĝi");
+assert.equal($("input").value, "loĝi");
+assert.match($(".term").textContent, /^loĝi/);
+assert.equal(localStorage.getItem("verda.v1"), progressBefore);
 click("word:loĝas");
 assert.match($("dialog").textContent, expected.town);
 click("close");

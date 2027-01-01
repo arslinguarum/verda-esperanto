@@ -14,6 +14,10 @@ Esperanto corrections, clearer explanations and accessibility improvements are w
 
 Interface text in `dist/app.js` is written in English as `t("…")`. Each language file translates it under `strings`, with the English text as the key. Use `count(n, "words")` for text that follows a number, and list the plural forms under `counts`. To add a language, copy a file with its exports and add it to `companions` in `dist/language.js`. The tests report missing or unused text. In French, use no-break spaces before ? ! : ; and inside « ». Check that the fonts in `dist/style.css` cover the new letters.
 
+## Updating the general dictionary
+
+Run `node scripts/dictionary.mjs ../dictionary-sources` with an empty folder to fetch the current sources. Don’t edit the files in `dist/dictionary/` by hand, because the next build replaces them. Send translation corrections to Reta Vortaro, Wiktionary or ESPDIC. After a rebuild, update the date in `dist/dictionary/NOTICE.txt`, the counts in the README and the cache version.
+
 ## Generating audio
 
 Use Node.js 24 and FFmpeg with MP3 encoding. From the Verda root, fetch Voĉo once into a new sibling directory, then run the offline build.

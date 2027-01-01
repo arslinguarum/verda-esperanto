@@ -1,6 +1,6 @@
 // French companion to the Esperanto passages in course.js.
 // A no-break space goes before ? ! : ; and inside « ». The tests check it.
-import { reading } from "./course.js?v=mc6";
+import { reading } from "./course.js?v=mc7";
 
 export const units = ["Premiers pas", "Vie quotidienne", "Nouveaux horizons"];
 export const grammar = {
@@ -721,7 +721,17 @@ export const strings = {
   "Add to review": "Ajouter aux révisions",
   "Mark as new": "Marquer comme nouveau",
   "Mark as known": "Marquer comme acquis",
-  "Explore the course dictionary or choose words to review.": "Parcourez le dictionnaire du cours ou choisissez des mots à réviser.",
+  "Look up in the dictionary": "Chercher dans le dictionnaire",
+  "Choose course words to review, or look up any word in the general dictionary.": "Choisissez des mots du cours à réviser ou cherchez-en d’autres dans le dictionnaire général.",
+  "In the course": "Dans le cours",
+  "General dictionary": "Dictionnaire général",
+  "Loading the dictionary…": "Chargement du dictionnaire…",
+  "Couldn’t load the dictionary.": "Impossible de charger le dictionnaire.",
+  "Load again": "Recharger",
+  "No translation yet. The link has a definition in Esperanto.": "Pas encore de traduction en français. Le lien mène à la définition en espéranto.",
+  "Full entry": "Article complet",
+  "There are more results. Keep typing to narrow them down.": "Il y a d’autres résultats. Continuez à écrire pour préciser la recherche.",
+  "The general dictionary uses translations by the volunteers of Reta Vortaro, under the GPL 2.0 license.": "Le dictionnaire général reprend les traductions des bénévoles de Reta Vortaro, sous licence GPL 2.0.",
   "Search words": "Chercher un mot",
   "Search Esperanto or English…": "Espéranto ou français…",
   "No matching words.": "Aucun résultat.",
@@ -745,7 +755,6 @@ export const strings = {
   "Bertilo Wennergren’s guide informs our lessons on pronunciation, endings, agreement and questions.": "Le guide de Bertilo Wennergren a servi de base aux leçons sur la prononciation, les terminaisons, l’accord et les questions.",
   "Ivy Kellerman Reed’s graded readings inspired the descriptions of homes, gardens and everyday scenes.": "Les lectures graduées d’Ivy Kellerman Reed ont inspiré les descriptions de maisons, de jardins et de scènes quotidiennes.",
   "Greetings and common phrases were checked against the glossary by Wiktionary contributors. See": "Les salutations et les expressions courantes ont été vérifiées dans le glossaire du Wiktionnaire en anglais. Voir",
-  "Each word has a dictionary lookup link.": "Chaque mot renvoie à un dictionnaire.",
   Pronunciation: "Prononciation",
   "Voĉo reads the lessons and words using MC Speech, a Polish neural voice adapted for Esperanto. Some sounds, especially h and ĥ, may sound alike.": "Voĉo lit les leçons et les mots avec MC Speech, une voix neuronale polonaise adaptée à l’espéranto. Certains sons, surtout h et ĥ, peuvent se ressembler.",
   "Download your lessons, goals and scheduled reviews. To continue on another device, open Verda there and import the file.": "Téléchargez vos leçons, vos objectifs et vos révisions programmées. Pour continuer sur un autre appareil, ouvrez-y Verda et importez le fichier.",

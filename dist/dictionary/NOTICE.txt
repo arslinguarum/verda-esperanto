@@ -1,0 +1,24 @@
+General dictionary of Verda
+
+en.json, es.json, fr.json, ru.json
+  Adapted from Reta Vortaro, https://reta-vortaro.de/, by its contributors.
+  License: GNU General Public License 2.0, see LICENSE-GPL-2.0.txt.
+  Changes, 1 January 2027: the indexes by language were turned into lists by
+  Esperanto word, with the translations joined and the definitions left out.
+  Words that only the other languages translate have an empty meaning.
+
+es-wiktionary.json
+  Adapted from Spanish Wiktionary, https://es.wiktionary.org/, by its
+  contributors, as extracted by Kaikki.org.
+  License: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+  Changes, 1 January 2027: only words missing from es.json, without inflected
+  forms or examples.
+
+en-espdic.json
+  Adapted from ESPDIC (Esperanto-English Dictionary), 6 October 2024, by
+  Paul Denisowski, http://www.denisowski.org/.
+  License: CC BY 3.0, https://creativecommons.org/licenses/by/3.0/
+  Changes, 1 January 2027: only words missing from en.json.
+
+The source for building these files is scripts/dictionary.mjs in
+https://github.com/arslinguarum/verda-esperanto

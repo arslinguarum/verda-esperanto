@@ -1,5 +1,5 @@
 // Spanish companion to the Esperanto passages in course.js.
-import { reading } from "./course.js?v=mc6";
+import { reading } from "./course.js?v=mc7";
 
 export const units = [
   "Primeros pasos",
@@ -722,7 +722,17 @@ export const strings = {
   "Add to review": "Añadir al repaso",
   "Mark as new": "Marcar como nueva",
   "Mark as known": "Marcar como aprendida",
-  "Explore the course dictionary or choose words to review.": "Explora el diccionario o elige palabras para repasar.",
+  "Look up in the dictionary": "Buscar en el diccionario",
+  "Choose course words to review, or look up any word in the general dictionary.": "Elige palabras del curso para repasar o busca cualquier otra en el diccionario general.",
+  "In the course": "En el curso",
+  "General dictionary": "Diccionario general",
+  "Loading the dictionary…": "Cargando el diccionario…",
+  "Couldn’t load the dictionary.": "No se pudo cargar el diccionario.",
+  "Load again": "Volver a cargar",
+  "No translation yet. The link has a definition in Esperanto.": "Aún sin traducción al español. El enlace lleva a la definición en esperanto.",
+  "Full entry": "Entrada completa",
+  "There are more results. Keep typing to narrow them down.": "Hay más resultados. Sigue escribiendo para afinar la búsqueda.",
+  "The general dictionary uses translations by the volunteers of Reta Vortaro, under the GPL 2.0 license.": "El diccionario general usa las traducciones de los voluntarios de Reta Vortaro, con licencia GPL 2.0.",
   "Search words": "Buscar palabras",
   "Search Esperanto or English…": "Buscar en esperanto, español o inglés…",
   "No matching words.": "No hay coincidencias.",
@@ -746,7 +756,6 @@ export const strings = {
   "Bertilo Wennergren’s guide informs our lessons on pronunciation, endings, agreement and questions.": "La guía de Bertilo Wennergren fundamenta las lecciones de pronunciación, terminaciones, concordancia y preguntas.",
   "Ivy Kellerman Reed’s graded readings inspired the descriptions of homes, gardens and everyday scenes.": "Las lecturas graduadas de Ivy Kellerman Reed inspiraron las descripciones de hogares, jardines y escenas cotidianas.",
   "Greetings and common phrases were checked against the glossary by Wiktionary contributors. See": "Los saludos y las expresiones frecuentes se contrastaron con el glosario de Wikcionario. Consulta",
-  "Each word has a dictionary lookup link.": "Cada palabra incluye un enlace al diccionario.",
   Pronunciation: "Pronunciación",
   "Voĉo reads the lessons and words using MC Speech, a Polish neural voice adapted for Esperanto. Some sounds, especially h and ĥ, may sound alike.": "Voĉo lee las lecciones y palabras con MC Speech, una voz neuronal polaca adaptada al esperanto. Algunos sonidos, en especial h y ĥ, pueden sonar parecidos.",
   "Download your lessons, goals and scheduled reviews. To continue on another device, open Verda there and import the file.": "Descarga tus lecciones, metas y repasos programados. Para continuar en otro dispositivo, abre Verda allí e importa el archivo.",

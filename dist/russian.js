@@ -1,5 +1,5 @@
 // Russian companion to the Esperanto passages in course.js.
-import { reading } from "./course.js?v=mc6";
+import { reading } from "./course.js?v=mc7";
 
 export const units = ["Первые шаги", "Повседневная жизнь", "Новые горизонты"];
 export const grammar = {
@@ -720,7 +720,17 @@ export const strings = {
   "Add to review": "Добавить к повторению",
   "Mark as new": "Отметить как новое",
   "Mark as known": "Отметить как знакомое",
-  "Explore the course dictionary or choose words to review.": "Просмотрите словарь курса или выберите слова для повторения.",
+  "Look up in the dictionary": "Найти в словаре",
+  "Choose course words to review, or look up any word in the general dictionary.": "Выберите слова курса для повторения или найдите любое слово в общем словаре.",
+  "In the course": "В курсе",
+  "General dictionary": "Общий словарь",
+  "Loading the dictionary…": "Словарь загружается…",
+  "Couldn’t load the dictionary.": "Не удалось загрузить словарь.",
+  "Load again": "Загрузить снова",
+  "No translation yet. The link has a definition in Esperanto.": "Перевода на русский пока нет. По ссылке есть определение на эсперанто.",
+  "Full entry": "Полная статья",
+  "There are more results. Keep typing to narrow them down.": "Есть и другие результаты. Продолжайте вводить слово, чтобы уточнить поиск.",
+  "The general dictionary uses translations by the volunteers of Reta Vortaro, under the GPL 2.0 license.": "Общий словарь составлен из переводов добровольцев Reta Vortaro, лицензия GPL 2.0.",
   "Search words": "Поиск слов",
   "Search Esperanto or English…": "Эсперанто или русский…",
   "No matching words.": "Ничего не найдено.",
@@ -744,7 +754,6 @@ export const strings = {
   "Bertilo Wennergren’s guide informs our lessons on pronunciation, endings, agreement and questions.": "На грамматике Бертило Веннергрена основаны уроки о произношении, окончаниях, согласовании и вопросах.",
   "Ivy Kellerman Reed’s graded readings inspired the descriptions of homes, gardens and everyday scenes.": "Учебные тексты Айви Келлерман Рид вдохновили описания домов, садов и повседневных сцен.",
   "Greetings and common phrases were checked against the glossary by Wiktionary contributors. See": "Приветствия и частые выражения сверены с глоссарием английского Викисловаря. Лицензия:",
-  "Each word has a dictionary lookup link.": "У каждого слова есть ссылка на словарь.",
   Pronunciation: "Произношение",
   "Voĉo reads the lessons and words using MC Speech, a Polish neural voice adapted for Esperanto. Some sounds, especially h and ĥ, may sound alike.": "Уроки и слова озвучивает Voĉo голосом MC Speech. Это польский нейронный голос, адаптированный для эсперанто. Некоторые звуки, особенно h и ĥ, могут звучать похоже.",
   "Download your lessons, goals and scheduled reviews. To continue on another device, open Verda there and import the file.": "Скачайте свои уроки, цели и расписание повторений. Чтобы продолжить на другом устройстве, откройте там Verda и загрузите файл.",
