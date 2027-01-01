@@ -1,4 +1,4 @@
-import { timing } from "./timing.js";
+import { timing } from "./timing.js?v=mc1";
 export function lineAt(lesson, seconds) {
   return timing[lesson].findLastIndex((start) => start <= seconds);
 }
@@ -50,7 +50,7 @@ export function createPlayer(onError) {
     clip = line;
     active.classList.add("playing");
     active.setAttribute("aria-pressed", "true");
-    audio.src = "audio/" + encodeURIComponent(id) + ".mp3";
+    audio.src = "audio/" + encodeURIComponent(id) + ".mp3?v=mc1";
     audio.playbackRate = speed;
     if (line !== undefined) audio.currentTime = timing[passage][line];
     audio

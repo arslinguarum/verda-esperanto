@@ -12,7 +12,7 @@ import {
   searchText,
 } from "./language.js";
 import { practice, isCorrect, choiceOrder } from "./practice.js";
-import { createPlayer } from "./playback.js";
+import { createPlayer } from "./playback.js?v=mc1";
 import {
   initialState,
   newCard,
@@ -457,7 +457,7 @@ function sources() {
  <h3>${t("Grammar", "Gramática")}</h3>${link("https://lernu.net/gramatiko", "Lernu! · Esperanto grammar")}<p>${t("Bertilo Wennergren’s guide informs our lessons on pronunciation, endings, agreement and questions.", "La guía de Bertilo Wennergren fundamenta las lecciones de pronunciación, terminaciones, concordancia y preguntas.")}</p>
  <h3>${t("Reading", "Lectura")}</h3>${link("https://www.gutenberg.org/ebooks/7787", "A Complete Grammar of Esperanto")}<p>${t("Ivy Kellerman Reed’s graded readings inspired the descriptions of homes, gardens and everyday scenes.", "Las lecturas graduadas de Ivy Kellerman Reed inspiraron las descripciones de hogares, jardines y escenas cotidianas.")}</p>
  <h3>${t("Vocabulary", "Vocabulario")}</h3>${link("https://en.wiktionary.org/wiki/Appendix:Basic_Esperanto_glossary", "English Wiktionary · Basic Esperanto glossary")}<p>${t("Greetings and common phrases were checked against the glossary by Wiktionary contributors. See", "Los saludos y las expresiones frecuentes se contrastaron con el glosario de Wikcionario. Consulta")} ${link("https://creativecommons.org/licenses/by-sa/4.0/", "CC BY-SA 4.0")}. ${t("Each word has a dictionary lookup link.", "Cada palabra incluye un enlace al diccionario.")}</p>
- <h3>${t("Pronunciation", "Pronunciación")}</h3><p>${t("Word and lesson audio uses the synthetic Esperanto voice from eSpeak NG.", "Las grabaciones utilizan la voz sintética de esperanto de eSpeak NG.")}</p>`);
+ <h3>${t("Pronunciation", "Pronunciación")}</h3><p>${t("Voĉo reads the lessons and words using MC Speech, a Polish neural voice adapted for Esperanto. Some sounds, especially h and ĥ, may sound alike.", "Voĉo lee las lecciones y palabras con MC Speech, una voz neuronal polaca adaptada al esperanto. Algunos sonidos, en especial h y ĥ, pueden sonar parecidos.")}</p>`);
 }
 let pendingImport = null;
 function backupPanel() {
