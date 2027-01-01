@@ -9,16 +9,30 @@ import {
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-import { lessons, words } from "../dist/course.js";
+import { lessons, letters, words } from "../dist/course.js";
 
 import { timing } from "../dist/timing.js";
 
 // Reviewed recordings include manual edits. Only replace explicit targets.
-const names = [...words, ...lessons.map((_, i) => "lesson" + i)];
+// A target such as lesson9:4 replaces one line and keeps the rest of the take.
+const spoken = [...new Set([...words, ...letters.map(([, , example]) => example)])];
+const names = [...spoken, ...lessons.map((_, i) => "lesson" + i)];
 const args = process.argv.slice(2);
-const selected = new Set(args.length === 1 && args[0] === "--all" ? names : args);
-if (!selected.size || [...selected].some(id => !names.includes(id))) {
-  throw Error("Specify recording IDs, e.g. npm run audio -- lesson0 mondo, or --all");
+const targets = args.length === 1 && args[0] === "--all" ? names : args;
+const selected = new Set();
+const edits = new Map();
+for (const target of targets) {
+  const [id, line] = target.split(":");
+  const lesson = lessons[id.match(/^lesson(\d+)$/)?.[1]];
+  if (!names.includes(id) || (line !== undefined && !lesson?.sentences[line]))
+    throw Error("Unknown recording " + target);
+  selected.add(id);
+  if (line !== undefined) edits.set(id, [...(edits.get(id) ?? []), Number(line)]);
+}
+for (const id of edits.keys())
+  if (targets.includes(id)) throw Error("Choose either " + id + " or its lines");
+if (!selected.size) {
+  throw Error("Specify recording IDs, e.g. npm run audio -- lesson0 lesson9:4 mondo, or --all");
 }
 
 const engine = resolve(process.env.VOCO_DIR || "../voco", "motor.mjs");
@@ -47,6 +61,18 @@ async function speak(text, speed = 0.94) {
     throw new Error("Unexpected Voĉo WAV format");
   }
   return wav.subarray(44);
+}
+
+// Cut an existing recording into lines at its stored timestamps.
+function currentLines(i) {
+  const pcm = execFileSync(
+    "ffmpeg",
+    ["-loglevel", "error", "-nostdin", "-i", folder + "/lesson" + i + ".mp3",
+      "-f", "s16le", "-ar", String(rate), "-ac", "1", "-"],
+    { maxBuffer: 2 ** 27 },
+  );
+  const cuts = timing[i].map((s) => Math.round(s * rate) * bytesPerSample);
+  return cuts.map((start, n) => pcm.subarray(start, cuts[n + 1]));
 }
 
 function encode(name, pcm) {
@@ -86,11 +112,16 @@ try {
     const segments = [];
     const starts = [];
     let length = 0;
-    for (const [text] of lesson.sentences) {
+    const replaced = edits.get("lesson" + i);
+    if (replaced && timing[i]?.length !== lesson.sentences.length)
+      throw Error("Rebuild all of lesson" + i + " after adding or removing lines");
+    const kept = replaced && currentLines(i);
+    for (const [n, [text]] of lesson.sentences.entries()) {
       starts.push(
         (length / (rate * bytesPerSample)).toFixed(3).replace(/0{1,2}$/, ""),
       );
-      const audio = await speak(text);
+      const audio =
+        kept && !replaced.includes(n) ? kept[n] : await speak(text);
       length += audio.length;
       segments.push(audio);
     }
@@ -98,7 +129,7 @@ try {
     console.log("Lesson", i + 1, length / (rate * bytesPerSample));
     timings.push("  [" + starts.join(", ") + "],");
   }
-  for (const word of words) if (selected.has(word)) encode(word, await speak(word, 0.88));
+  for (const word of spoken) if (selected.has(word)) encode(word, await speak(word, 0.88));
   mkdirSync(folder, { recursive: true });
   for (const name of selected) {
     copyFileSync(work + "/" + name + ".mp3", folder + "/" + name + ".mp3");

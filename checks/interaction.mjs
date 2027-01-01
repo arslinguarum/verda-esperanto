@@ -1,7 +1,7 @@
 import { JSDOM } from "jsdom";
 import fs from "node:fs";
 import assert from "node:assert/strict";
-import { words } from "../dist/course.js";
+import { entryWords } from "../dist/families.js";
 import { practice } from "../dist/practice.js";
 import { initialState } from "../dist/study.js";
 const { window } = new JSDOM(fs.readFileSync("dist/index.html", "utf8"), {
@@ -91,7 +91,7 @@ complete(0);
 go("course");
 assert.match($(".hero h1").textContent, /Nova amiko/);
 go("vocabulary");
-assert.equal(document.querySelectorAll(".entry").length, words.length);
+assert.equal(document.querySelectorAll(".entry").length, entryWords.length);
 $("input").value = "logxas";
 $("input").dispatchEvent(new window.Event("input"));
 assert.equal(document.querySelectorAll(".entry").length, 1);

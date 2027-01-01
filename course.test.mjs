@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { words, lessons, units, grammar } from "./dist/course.js";
+import { words, lessons, letters, units, grammar } from "./dist/course.js";
 import { glossary, lemma } from "./dist/lexicon.js";
 import {
   minute,
@@ -30,6 +30,8 @@ test("all tokens have glosses and non-empty recordings", () => {
     assert.ok(glossary[w], w);
     assert.ok(fs.statSync("dist/audio/" + w + ".mp3").size > 800, w);
   }
+  for (const [, , example] of letters)
+    assert.ok(fs.statSync("dist/audio/" + example + ".mp3").size > 800, example);
   assert.equal(lemma("arbojn"), "arbo");
   assert.equal(lemma("manĝu"), "manĝi");
   assert.equal(lemma("du"), "du");
@@ -64,7 +66,9 @@ test("goals preserve yesterday’s streak until the end of today", () => {
   assert.equal(streak(log, 15), 0);
 });
 
-import { spanish, glossaryES, grammarES } from "./dist/spanish.js";
+import { entryWords, formsOf, head } from "./dist/families.js";
+import { starter } from "./dist/study.js";
+import { spanish, glossaryES, grammarES, lettersES } from "./dist/spanish.js";
 import { timing } from "./dist/timing.js";
 import { lineAt } from "./dist/playback.js";
 import {
@@ -121,10 +125,8 @@ test("backup round-trip, legacy migration and invalid import protection", () => 
   const input = JSON.stringify({ format: "verda-1", progress: state });
   assert.deepEqual(parseBackup(input), validateState(state));
   assert.throws(() => parseBackup("{}"));
-  assert.throws(() =>
-    validateState({ ...state, cards: { unknown: state.cards.mi } }),
-  );
-  assert.throws(() => validateState({ ...state, contexts: { mi: [100, 20] } }));
+  assert.throws(() => validateState({ ...state, cards: { mi: { due: "x" } } }));
+  assert.throws(() => validateState({ ...state, contexts: [] }));
   assert.throws(() => validateState({ ...state, steps: { 0: 3 } }));
   assert.throws(() => validateState({ ...state, goal: "10" }));
 });
@@ -167,3 +169,42 @@ test("each story has its own illustration and revised examples stay usable", () 
   assert.match(lessons[14].title, /Ana/);
   assert.match(lessons[14].sentences.at(-1)[0], /Leo/);
 });
+
+test("forms of a word share one entry and every form reaches it", () => {
+  assert.equal(new Set(entryWords).size, entryWords.length);
+  assert.equal(entryWords.flatMap(formsOf).length, words.length);
+  for (const w of starter) assert.equal(head(w), w);
+  assert.equal(head("pomojn"), head("pomon"));
+  assert.notEqual(head("kie"), head("kien"));
+  assert.equal(head("unknown"), undefined);
+  assert.equal(letters.length, lettersES.length);
+});
+test("progress saved per form merges without losing the best schedule", () => {
+  const s = initialState();
+  s.cards.pomojn = { due: 50, interval: 6 * day, ease: 2.5, reviews: 4 };
+  s.cards.pomon = { due: 10, interval: day, ease: 2.3, reviews: 2 };
+  s.contexts.pomojn = [4, 4];
+  s.known = ["pomoj", "libron", "libroj"];
+  const updated = validateState(s);
+  const h = head("pomojn");
+  assert.deepEqual(updated.cards[h], { ...s.cards.pomojn, reviews: 6 });
+  assert.deepEqual(updated.contexts[h], [4, 4]);
+  assert.deepEqual(updated.known, [head("libron")]);
+  assert.deepEqual(validateState(updated), updated);
+});
+test("words and examples removed from the course leave other progress intact", () => {
+  const s = initialState();
+  s.done = [0, 1];
+  s.cards.kolektas = newCard(1);
+  s.known = ["retired", "libro"];
+  s.contexts = { mi: [100, 20], kolektas: [9, 4] };
+  const updated = validateState(s);
+  assert.deepEqual(updated.cards, initialStateCards(s));
+  assert.deepEqual(updated.known, ["libro"]);
+  assert.deepEqual(updated.contexts, {});
+  assert.deepEqual(updated.done, [0, 1]);
+});
+function initialStateCards({ cards }) {
+  const { kolektas, ...rest } = cards;
+  return rest;
+}

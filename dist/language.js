@@ -1,10 +1,11 @@
 import {
   lessons as original,
+  letters as originalLetters,
   units as unitNames,
   grammar as topics,
-} from "./course.js?v=mc4";
-import { glossary as glossaryEN } from "./lexicon.js?v=mc4";
-import { spanish, unitsES, grammarES, glossaryES } from "./spanish.js?v=mc4";
+} from "./course.js?v=mc5";
+import { glossary as glossaryEN } from "./lexicon.js?v=mc5";
+import { spanish, unitsES, grammarES, glossaryES, lettersES } from "./spanish.js?v=mc5";
 
 let choice;
 try {
@@ -26,6 +27,11 @@ export const lessons = original.map((l, i) =>
       }
     : l,
 );
+export const letters = originalLetters.map(([letter, sound, example], i) => [
+  letter,
+  t(sound, lettersES[i]),
+  example,
+]);
 export function searchText(value) {
   return value
     .toLowerCase()
