@@ -1648,9 +1648,6 @@ html:not(:lang(en)) .reviewPromo img {
   right: 1%;
   bottom: 4%;
 }
-html:not(:lang(en)) .hero h1 {
-  max-width: 52%;
-}
 @media (min-width: 801px) and (max-width: 1030px) {
   .profile {
     gap: 8px;
@@ -1674,9 +1671,6 @@ html:not(:lang(en)) .hero h1 {
 @media (max-width: 800px) {
   .language select {
     font-size: 0.85rem;
-  }
-  html:not(:lang(en)) .hero h1 {
-    max-width: 70%;
   }
   .lineAction {
     min-height: 40px;
@@ -1721,9 +1715,6 @@ html:not(:lang(en)) .hero h1 {
   }
   .language .icon {
     display: none;
-  }
-  html:not(:lang(en)) .hero h1 {
-    max-width: 94%;
   }
   .ratings button {
     font-size: 0.84rem;
