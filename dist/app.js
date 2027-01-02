@@ -1,7 +1,7 @@
-import { validateState, download, parseBackup, saveFile } from "./backup.js?v=mc7";
-import { wordsIn } from "./course.js?v=mc7";
-import { entryWords, formsOf, head } from "./families.js?v=mc7";
-import { display, dictionaryLink, isName, lemma } from "./lexicon.js?v=mc7";
+import { validateState, download, parseBackup, saveFile } from "./backup.js?v=mc8";
+import { wordsIn } from "./course.js?v=mc8";
+import { entryWords, formsOf, head } from "./families.js?v=mc8";
+import { display, dictionaryLink, isName, lemma } from "./lexicon.js?v=mc8";
 import {
   t,
   lang,
@@ -16,14 +16,14 @@ import {
   letters,
   matchesWord,
   searchText,
-} from "./language.js?v=mc7";
+} from "./language.js?v=mc8";
 import {
   entries,
   loadDictionary,
   searchDictionary,
-} from "./dictionary.js?v=mc7";
-import { practice, isCorrect, choiceOrder } from "./practice.js?v=mc7";
-import { createPlayer } from "./playback.js?v=mc7";
+} from "./dictionary.js?v=mc8";
+import { practice, isCorrect, choiceOrder } from "./practice.js?v=mc8";
+import { createPlayer } from "./playback.js?v=mc8";
 import {
   initialState,
   newCard,
@@ -34,7 +34,7 @@ import {
   schedule,
   minute,
   day,
-} from "./study.js?v=mc7";
+} from "./study.js?v=mc8";
 
 const $ = (selector) => document.querySelector(selector);
 const main = $("main"),
@@ -185,8 +185,25 @@ function refocus(...selectors) {
 const grammarLink = (topic = "") =>
   "https://lernu.net/gramatiko" + (topic && "/" + topic) + "?hl=" + lang;
 const currentDue = () => dueWords(state.cards);
+// Each lesson takes a colour from its illustration. The key is the scene number.
+const sceneColors = {
+  0: "#a9ead0", 6: "#a9dcee", 9: "#ffd9a0", 10: "#f8c3d2", 11: "#f4cda9",
+  12: "#ffd76f", 13: "#f6ba97", 14: "#a8dcf2", 15: "#bfe0b4", 16: "#d3ea98",
+  17: "#b3cdf4", 18: "#ffdc8f", 19: "#97dae7", 20: "#bfdaf6", 21: "#f7c1cf",
+  22: "#bde5a6", 23: "#f5c49d", 24: "#93dae0",
+};
+const pageColors = {
+  course: "#b9f0cc",
+  vocabulary: "#a8dcf2",
+  review: "#f9c6d3",
+  progress: "#ffd766",
+};
+// A finished lesson's stamp carries this seal.
+const seal = `<svg class="seal" role="img" aria-label="${t("Completed")}" viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" fill="#c93a1f"/><circle cx="50" cy="50" r="43" fill="none" stroke="#fff" stroke-width="2"/><path fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" d="m29 52 15 15 28-32"/></svg>`;
+const stamp = (i) =>
+  `<span class="stamp ${state.done.includes(i) ? "earned" : ""}">${picture(lessons[i].image)}${state.done.includes(i) ? seal : ""}</span>`;
 const lessonIndex = (i) =>
-  `${t("Unit")} ${Math.floor(i / 6) + 1} <span>•</span> ${t("Lesson")} ${(i % 6) + 1}`;
+  `${t("Unit")} ${Math.floor(i / 6) + 1} · ${t("Lesson")} ${(i % 6) + 1}`;
 const lessonTime = (i) =>
   Math.ceil(lessons[i].sentences.flatMap(([eo]) => wordsIn(eo)).length / 12) +
   1;
@@ -203,16 +220,16 @@ function header() {
  <a href="#course" class="brand"><img src="assets/star.svg" alt="">Verda</a>
  <nav aria-label="${t("Main")}">${nav.map(([key, glyph, label]) => `<a href="#${key}" ${key === page || (key === "course" && page === "lesson") ? 'aria-current="page"' : ""}>${icon(glyph, 20)}${label}${key === "review" && due ? `<b class="badge">${due}</b>` : ""}</a>`).join("")}</nav>
  <div class="profile"><label class="language">${icon("languages", 18)}<select id="language" aria-label="${t("Language")}">${languages.map((code) => `<option value="${code}" ${code === lang ? "selected" : ""}>${code.toUpperCase()}</option>`).join("")}</select></label><a href="#progress" class="streak" title="${t("Day streak")}" aria-label="${count(streak(state.activity, state.goal, state.goals), "streak")}">${flame}${streak(state.activity, state.goal, state.goals)}</a>
- ${click("settings", picture(8) + icon("chevron-down", 16), "avatar", t("Study settings"))}</div></div>`;
+ ${click("settings", icon("settings", 22), "gear", t("Study settings"))}</div></div>`;
 }
 function goalCard() {
   const elapsed = state.activity[dateKey()] || 0;
   const ratio = Math.min(1, elapsed / (60 * state.goal));
   const today = (new Date().getDay() + 6) % 7;
   return `<section class="box goal">
- <div class="between"><h3>${t("Daily goal")}</h3>${click("goal", icon("pencil", 17), "subtle", t("Edit daily goal"))}</div>
- <div class="goalMain"><div class="meter" style="--percent:${ratio * 360}deg"><div>${icon(ratio === 1 ? "check" : "target", 32)}</div></div>
- <div><strong>${Math.floor(elapsed / 60)} <span>/ ${state.goal} ${t("min")}</span></strong><p>${ratio === 1 ? t("Goal reached!") : elapsed ? t("Keep going!") : t("Study time today")}</p></div></div>
+ <div class="between"><h2>${t("Daily goal")}</h2>${click("goal", icon("pencil", 17), "subtle", t("Edit daily goal"))}</div>
+ <div class="goalMain"><strong>${Math.floor(elapsed / 60)} <span>/ ${state.goal} ${t("min")}</span></strong><p>${ratio === 1 ? t("Goal reached!") : elapsed ? t("Keep going!") : t("Study time today")}</p></div>
+ <div class="meter"><i style="width:${ratio * 100}%"></i></div>
  <div class="week">${weekdays
    .map((label, i) => {
      const hit =
@@ -236,46 +253,45 @@ function course() {
     due = currentDue().length;
   const started = state.started === index,
     finished = state.done.includes(index);
-  main.innerHTML = `<section class="hero${l.image ? ' illustrated' : ''}" style="--scene:url(assets/scene-${l.image}.webp)">
+  const complete = (n) => state.done.includes(n);
+  main.innerHTML = `<section class="hero">
  <div class="eyebrow">${lessonIndex(index)}</div>
  <h1 lang="eo">${l.title}</h1><p>${l.subtitle}</p>
- <div class="facts">${icon("clock", 17)} ${lessonTime(index)} ${t("min")} <i></i>${icon("book-open", 18)} ${count(l.sentences.flatMap(([text]) => wordsIn(text)).length, "words")}</div>
+ <div class="facts">${icon("clock", 18)} ${lessonTime(index)} ${t("min")} <i></i>${icon("book-open", 18)} ${count(l.sentences.flatMap(([text]) => wordsIn(text)).length, "words")}</div>
  <a href="#lesson/${index + 1}" class="primary">${icon("play", 17)}${finished ? t("Reread lesson") : started ? t("Continue lesson") : t("Start lesson")}</a>
  </section>
- <div class="layout"><section>
- <div class="between lessons-title"><h2>${t("Course lessons")}</h2>
- <div class="switcher"><select aria-label="${t("Choose a unit")}" id="unit">${units.map((name, n) => `<option value="${n}" ${n === unit ? "selected" : ""}>${t("Unit")} ${n + 1} · ${name}</option>`).join("")}</select>${icon("chevron-down", 17)}</div></div>
- <div class="unitSummary"><div class="segments">${items.map((_, n) => `<i class="${state.done.includes(base + n) ? "complete" : ""}"></i>`).join("")}</div><span>${items.filter((_, n) => state.done.includes(base + n)).length} / 6</span></div>
+ <section class="album"><h2>${t("Course lessons")}</h2>
+ <div class="units" role="group" aria-label="${t("Choose a unit")}">${units
+   .map((name, n) => {
+     const number = state.done.filter((i) => Math.floor(i / 6) === n).length;
+     return `<button type="button" data-action="unit:${n}" aria-pressed="${n === unit}"><small>${t("Unit")} ${n + 1} <span>${number}/6</span></small>${name}</button>`;
+   })
+   .join("")}</div>
  <div class="lessonList">${items
    .map((lesson, n) => {
      const i = base + n,
-       done = state.done.includes(i),
-       active = i === index && !done;
-     return `<a href="#lesson/${i + 1}" class="lesson ${active ? "active" : ""}">
- ${picture(lesson.image)}
- <div class="lessonText"><small>${t("Lesson")} ${n + 1}</small><strong lang="eo">${lesson.title}</strong><span>${lesson.subtitle}</span></div>
- <span class="duration">${icon("clock", 16)}${lessonTime(i)} ${t("min")}</span>
- <span class="circle ${done ? "done" : ""}">${icon(done ? "check" : active ? "play" : "chevron-right", active ? 16 : 20)}</span></a>`;
+       active = i === index && !complete(i);
+     return `<a href="#lesson/${i + 1}" class="lesson ${active ? "active" : ""}">${stamp(i)}
+ <span class="lessonText"><small>${t("Lesson")} ${n + 1}</small><strong lang="eo">${lesson.title}</strong><span>${lesson.subtitle}</span></span>
+ <span class="duration">${active ? icon("play", 14) : icon("clock", 15)}${lessonTime(i)} ${t("min")}</span></a>`;
    })
    .join("")}</div></section>
- <aside>${goalCard()}
- <section class="reviewPromo"><img alt="" src="assets/book.webp"><h3>${t("Vocabulary review")}</h3><p>${due ? `<b>${count(due, "words")}</b> ${form(due, "due")}` : t("All caught up!")}</p>
- <a class="primary purple" href="#${due ? "review" : "vocabulary"}">${icon(due ? "layers" : "library", 18)}${due ? t("Review now") : t("Add words")}</a></section>
- <button class="sourcesLink" data-action="sources">${icon("book-marked", 17)} ${t("Course resources")}</button>
- </aside></div>`;
+ <div class="daily">${goalCard()}
+ <section class="reviewPromo"><img alt="" src="assets/book.webp"><h2>${t("Vocabulary review")}</h2><p>${due ? `<b>${count(due, "words")}</b> ${form(due, "due")}` : t("All caught up!")}</p>
+ <a class="primary" href="#${due ? "review" : "vocabulary"}">${icon(due ? "layers" : "library", 18)}${due ? t("Review now") : t("Add words")}</a></section></div>`;
 }
 function renderReader() {
   const lesson = lessons[current];
   state.speed ??= 1;
-  main.innerHTML = `<a href="#course" class="back">${t("Course")} / ${t("Unit")} ${unit + 1}</a>
- <div class="layout reader"><article class="box">
- <div class="intro">${picture(lesson.image)}<div><small>${t("Lesson")} ${(current % 6) + 1}</small><h1 lang="eo">${lesson.title}</h1><p>${lesson.subtitle}</p></div></div>
+  main.innerHTML = `<div class="lessonHead">${stamp(current)}<div><a href="#course" class="back">${icon("arrow-left", 18)}${t("Course")}</a>
+ <p class="eyebrow">${lessonIndex(current)}</p><h1 lang="eo">${lesson.title}</h1><p>${lesson.subtitle}</p></div></div>
+ <div class="layout reader"><article>
  <div class="tools">${click("listen:lesson" + current, icon("play", 15) + '<span class="idle">' + t("Listen") + '</span><span class="busy">' + t("Stop") + "</span>", "primary compact")}
  <select id="speed" aria-label="${t("Playback speed")}">${[0.65, 0.8, 1, 1.2].map((rate) => `<option value="${rate}" ${rate === state.speed ? "selected" : ""}>${rate}×</option>`).join("")}</select>
  ${click("translation", icon("languages", 18) + t("English"), "outline", t("English: toggle all translations"))}</div>
  <div class="legend"></div>
- <div class="passage">${lesson.sentences.map(([eo, en], n) => `<div class="line" data-row="${n}">${click("line:" + n, icon("volume-2", 17), "lineAction", t("Play line ") + (n + 1))}<div><div class="sentence" lang="eo">${eo.replace(/\p{L}+/gu, (token) => click("word:" + token.toLowerCase() + ":" + n, token, "token"))}</div><p class="meaning" hidden>${en}</p></div>${click("reveal:" + n, icon("languages", 17), "lineAction", t("Translate line ") + (n + 1))}</div>`).join("")}</div>
- <div class="tip"><h3>${icon("lightbulb")}${t("Grammar note")}</h3><p>${lesson.tip}</p>${current === 0 ? letterTable() : ""}${link(grammarLink(lesson.topic), "Lernu! · " + grammar[lesson.topic])}</div>
+ <div class="passage">${lesson.sentences.map(([eo, en], n) => `<div class="line" data-row="${n}">${click("line:" + n, icon("volume-2", 17), "lineAction", t("Play line ") + (n + 1))}<div><div class="sentence" lang="eo">${eo.replace(/(\p{L}+)([^\p{L}\s]*)/gu, (_, token, mark) => `<span class="nowrap">${click("word:" + token.toLowerCase() + ":" + n, token, "token")}${mark}</span>`)}</div><p class="meaning" hidden>${en}</p></div>${click("reveal:" + n, icon("languages", 17), "lineAction", t("Translate line ") + (n + 1))}</div>`).join("")}</div>
+ <div class="tip"><h2>${icon("lightbulb")}${t("Grammar note")}</h2><p>${lesson.tip}</p>${current === 0 ? letterTable() : ""}${link(grammarLink(lesson.topic), "Lernu! · " + grammar[lesson.topic])}</div>
  <div id="quiz" tabindex="-1"></div></article><aside><div class="box lookup"></div></aside></div>`;
   refreshSelection();
   renderQuiz();
@@ -308,7 +324,7 @@ function refreshSelection() {
     .join("");
   $(".lookup").innerHTML = selected
     ? wordInfo(selected.word)
-    : `<div class="lookupIntro">${icon("book-open-text", 32)}<h3>${t("Word lookup")}</h3><p>${t("Select any word to see its meaning, hear it and add it to your reviews.")}</p></div>`;
+    : `<div class="lookupIntro">${icon("book-open-text", 32)}<h2>${t("Word lookup")}</h2><p>${t("Select any word to see its meaning, hear it and add it to your reviews.")}</p></div>`;
 }
 function renderQuiz() {
   const stage = state.steps[current] ?? 0;
@@ -329,7 +345,7 @@ function renderQuiz() {
  <p class="support">${t("You can type cx for ĉ, gx for ĝ and ux for ŭ.")}</p>
  ${click("hint", t("Show hint"), "back")}<p id="hint" hidden>${glossary[target]} · ${target[0]} ${"_ ".repeat(target.length - 1)}</p>`;
   $("#quiz").innerHTML =
-    `<div class="between"><h3>${titles[stage]}</h3><small>${stage + 1} / 3</small></div>
+    `<div class="between"><h2>${titles[stage]}</h2><small>${stage + 1} / 3</small></div>
  <div class="segments">${titles.map((_, i) => `<i class="${i <= stage ? "complete" : ""}"></i>`).join("")}</div>
  ${stage === 2 ? dictation : `<p>${stage === 0 ? l.question : phrase}</p>${options}`}<div id="feedback" role="status"></div>`;
 }
@@ -376,7 +392,7 @@ function answer(k, btn) {
     state.last = next < 0 ? current : next;
     unit = Math.floor(state.last / 6);
     save();
-    feedback.innerHTML = `<p>${t("Prave! Lesson complete.")}</p>${next < 0 ? `<a class="primary" href="#progress">${t("See progress")}</a>` : `<a class="primary" href="#lesson/${next + 1}">${t("Next lesson")}</a>`} <a class="outline" href="#course">${t("Back to course")}</a>`;
+    feedback.innerHTML = `<div class="award">${stamp(current)}</div><p>${t("Prave! Lesson complete.")}</p>${next < 0 ? `<a class="primary" href="#progress">${t("See progress")}</a>` : `<a class="primary" href="#lesson/${next + 1}">${t("Next lesson")}</a>`} <a class="outline" href="#course">${t("Back to course")}</a>`;
   }
   feedback.scrollIntoView({ block: "nearest" });
 }
@@ -558,17 +574,21 @@ function progress() {
   );
   main.innerHTML = `<div class="heading"><h1>${t("Your progress")}</h1><p>${t("Reach your daily study goal to keep your streak going.")}</p></div>
  <div class="layout"><section class="box stats"><h2>${t("Course progress")}</h2>
- <p>${state.done.length} ${t("of 18 lessons completed")}</p>
+ <p class="total"><strong>${state.done.length}</strong> ${t("of 18 lessons completed")}</p>
  ${units
-   .map((name, i) => {
-     const number = state.done.filter(
-       (index) => Math.floor(index / 6) === i,
-     ).length;
-     return `<div class="unitProgress"><div class="between"><b>${t("Unit")} ${i + 1} · ${name}</b> ${number}/6</div><progress value="${number}" max="6"></progress></div>`;
-   })
+   .map(
+     (name, n) =>
+       `<div class="unitProgress"><h3>${t("Unit")} ${n + 1} · ${name}</h3><div class="stamps">${lessons
+         .slice(n * 6, n * 6 + 6)
+         .map(
+           ({ title }, i) =>
+             `<a href="#lesson/${n * 6 + i + 1}" title="${title}"><span class="name" lang="eo">${title}</span>${stamp(n * 6 + i)}</a>`,
+         )
+         .join("")}</div></div>`,
+   )
    .join("")}
  <h2>${t("Vocabulary")}</h2><div class="numbers"><div>${Object.keys(state.cards).length}<p>${labels.Learning}</p></div><div>${state.known.length}<p>${labels.Known}</p></div><div>${total}<p>${t("Active card reviews")}</p></div></div></section>
- <aside>${goalCard()}<section class="box"><h3>${flame} ${count(streak(state.activity, state.goal, state.goals), "streak")}</h3><p>${count(Math.floor(Object.values(state.activity).reduce((a, b) => a + b, 0) / 60), "studied")}</p></section>${click("backup", icon("folder-open") + t("Backup and restore"), "outline")}</aside></div>`;
+ <aside>${goalCard()}<section class="box flameBox"><h3>${flame} ${count(streak(state.activity, state.goal, state.goals), "streak")}</h3><p>${count(Math.floor(Object.values(state.activity).reduce((a, b) => a + b, 0) / 60), "studied")}</p></section>${click("backup", icon("folder-open") + t("Backup and restore"), "outline")}</aside></div>`;
 }
 function showModal(contents) {
   modal.innerHTML =
@@ -685,6 +705,11 @@ document.addEventListener("click", (e) => {
   if (!btn) return;
   const [action, arg, line] = btn.dataset.action.split(":");
   switch (action) {
+    case "unit":
+      unit = Number(arg);
+      course();
+      refocus('.units [aria-pressed="true"]');
+      break;
     case "backup":
       backupPanel();
       break;
@@ -844,10 +869,6 @@ document.addEventListener("change", (e) => {
       );
     }
   }
-  if (e.target.id === "unit") {
-    unit = Number(e.target.value);
-    course();
-  }
 });
 function route() {
   const [name, id] = location.hash.slice(1).split("/");
@@ -865,6 +886,11 @@ function route() {
   if (modal.open) modal.close();
   reviewCount = 0;
   undo = null;
+  document.body.dataset.page = page;
+  const color =
+    page === "lesson" ? sceneColors[lessons[current].image] : pageColors[page];
+  document.body.style.setProperty("--field", color);
+  $('meta[name="theme-color"]').content = color;
   header();
   const pages = { course, vocabulary, progress, review, lesson: renderReader };
   pages[page]();
@@ -877,7 +903,28 @@ function route() {
       : nav.find(([k]) => k === page)[2]) + " · Verda";
   window.scrollTo(0, 0);
 }
-window.addEventListener("hashchange", route);
+// The lesson's picture travels between the album and the lesson page.
+const scene = () => $(`.lesson[href="#lesson/${current + 1}"] .thumb`);
+window.addEventListener("hashchange", () => {
+  if (
+    !document.startViewTransition ||
+    matchMedia("(prefers-reduced-motion: reduce)").matches
+  )
+    return route();
+  const [name, id] = location.hash.slice(1).split("/");
+  if (page === "course" && name === "lesson") {
+    const thumb = $(`.lesson[href="#lesson/${Number(id)}"] .thumb`);
+    if (thumb) thumb.style.viewTransitionName = "scene";
+  }
+  const back = page === "lesson";
+  const transition = document.startViewTransition(() => {
+    route();
+    if (back && page === "course" && scene())
+      scene().style.viewTransitionName = "scene";
+  });
+  transition.ready.catch(() => {});
+  transition.finished.then(() => scene()?.style.removeProperty("view-transition-name"));
+});
 route();
 // Only active time in study views counts toward the goal.
 let lastInteraction = Date.now(),

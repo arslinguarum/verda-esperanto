@@ -91,6 +91,11 @@ const complete = (i) => {
 assert.equal(document.documentElement.lang, lang);
 assert.equal($("#language").value, lang);
 assert.equal(document.querySelectorAll(".lesson").length, 6);
+click("unit:1");
+assert.match($(".lesson").textContent, /Bona mateno/);
+assert.equal($(".units [aria-pressed=true]").dataset.action, "unit:1");
+click("unit:0");
+assert.equal(document.querySelectorAll(".earned").length, 0);
 assert.equal($(".badge").textContent, "6");
 click("goal");
 click("setGoal:15");
@@ -174,6 +179,7 @@ for (let i = 0; i < 7; i++) {
 assert.match($(".flash").textContent, expected.caughtUp);
 go("progress");
 assert.match($(".stats").textContent, expected.one);
+assert.equal(document.querySelectorAll(".stamps .earned").length, 1);
 for (let i = 1; i <= 18; i++) {
   go("lesson/" + i);
   complete(i - 1);
