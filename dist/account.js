@@ -1,6 +1,6 @@
 // The optional account: its panel, its privacy notice and its status line.
-import { createSync } from "./sync.js?v=mc7";
-import { texts } from "./account-text.js?v=mc7";
+import { createSync } from "./sync.js?v=mc8";
+import { texts } from "./account-text.js?v=mc8";
 
 const escape = (text) =>
   text.replace(/[&<>"]/g, (char) => `&#${char.charCodeAt(0)};`);
@@ -15,7 +15,7 @@ export function createAccount({
   initial,
   click,
   showModal,
-  load = () => import("./cloud.js?v=mc7"),
+  load = () => import("./cloud.js?v=mc8"),
 }) {
   // Nothing is shown, loaded or sent until the site owner sets up the service.
   if (!ready(config))

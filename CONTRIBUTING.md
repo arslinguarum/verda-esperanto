@@ -16,7 +16,7 @@ Interface text in `dist/app.js` is written in English as `t("…")`. Each langua
 
 ## Updating the general dictionary
 
-Run `node scripts/dictionary.mjs ../dictionary-sources` with an empty folder to fetch the current sources. Don’t edit the files in `dist/dictionary/` by hand, because the next build replaces them. Send translation corrections to Reta Vortaro, Wiktionary or ESPDIC. After a rebuild, update the date in `dist/dictionary/NOTICE.txt`, the counts in the README and the cache version.
+Run `node scripts/dictionary.mjs ../dictionary-sources` with an empty folder to fetch the current sources. Don’t edit the files in `dist/dictionary/` by hand, because the next build replaces them. The exception is `es-ai.json`, the generated Spanish translations: correct them there, and the build keeps them until a source translates the word. Send translation corrections to Reta Vortaro, Wiktionary or ESPDIC. After a rebuild, update the date in `dist/dictionary/NOTICE.txt`, the counts in the README and the cache version.
 
 ## Generating audio
 

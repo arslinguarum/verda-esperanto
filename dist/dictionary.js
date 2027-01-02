@@ -1,16 +1,16 @@
 // The general dictionary. Each language loads only its own file, on demand.
-import { lang, searchText } from "./language.js?v=mc7";
+import { lang, searchText } from "./language.js?v=mc8";
 
 const files =
-  { en: ["en", "en-espdic"], es: ["es", "es-wiktionary"] }[lang] ?? [lang];
+  { en: ["en", "en-espdic"], es: ["es", "es-wiktionary", "es-ai"] }[lang] ?? [lang];
 let loading;
 export let entries = null;
 export function loadDictionary() {
   loading ??= Promise.all(
     files.map(async (name) => {
-      const response = await fetch(`dictionary/${name}.json?v=mc7`);
+      const response = await fetch(`dictionary/${name}.json?v=mc8`);
       if (!response.ok) throw Error(response.status);
-      return prepare(await response.json());
+      return prepare(await response.json(), name.endsWith("-ai"));
     }),
   ).then(
     (lists) => (entries = lists.flat()),
@@ -31,8 +31,9 @@ const esperanto = (text) =>
   text.toLowerCase().replace(/([cghjsu])x/g, (_, letter) => hats[letter]);
 // Rows are [word, Reta Vortaro article, meaning], or [word, meaning] when the
 // word comes from a supplement. ESPDIC has no page per word to link. An empty
-// meaning is a missing translation.
-export function prepare(rows) {
+// meaning is a missing translation. Translations written by an AI model are
+// marked as generated.
+export function prepare(rows, generated = false) {
   return rows.map((row) => {
     const word = row[0],
       meaning = row.at(-1),
@@ -55,6 +56,7 @@ export function prepare(rows) {
     return {
       word,
       meaning,
+      generated,
       link: article
         ? `https://reta-vortaro.de/revo/art/${article}.html`
         : lang === "es"
@@ -115,6 +117,7 @@ export function searchDictionary(list, query) {
       (a, b) =>
         a.rank.tier - b.rank.tier ||
         (a.rank.sense ?? 0) - (b.rank.sense ?? 0) ||
+        a.entry.generated - b.entry.generated ||
         a.entry.proper - b.entry.proper ||
         weight(a) - weight(b),
     )

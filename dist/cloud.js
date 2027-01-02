@@ -1,7 +1,7 @@
 // Google sign-in and one private document per learner, on Firebase.
 // The library is served from this site and loads only for people who use an
 // account. Google’s servers are first contacted when they choose to sign in.
-import * as fb from "./vendor/firebase.js?v=mc7";
+import * as fb from "./vendor/firebase.js?v=mc8";
 
 export function connect({ firebase, emulators }, onUser) {
   const app = fb.initializeApp(firebase);

@@ -1,6 +1,6 @@
 // Keeps this browser's progress and the learner's cloud copy the same.
 // Progress always lives in the browser first, so studying never waits for this.
-import { merge, same } from "./merge.js?v=mc7";
+import { merge, same } from "./merge.js?v=mc8";
 
 const metaKey = "verda.v1.sync";
 const every = 120000,
