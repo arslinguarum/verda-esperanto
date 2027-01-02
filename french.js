@@ -1,6 +1,6 @@
 // French companion to the Esperanto passages in course.js.
 // A no-break space goes before ? ! : ; and inside « ». The tests check it.
-import { reading } from "./course.js?v=mc7";
+import { reading } from "./course.js?v=mc8";
 
 export const units = ["Premiers pas", "Vie quotidienne", "Nouveaux horizons"];
 export const grammar = {
@@ -677,6 +677,7 @@ export const strings = {
   "Reread lesson": "Relire la leçon",
   "Continue lesson": "Continuer la leçon",
   "Start lesson": "Commencer la leçon",
+  Completed: "Terminée",
   "Course lessons": "Leçons",
   "Choose a unit": "Choisir une unité",
   "Vocabulary review": "Révision du vocabulaire",

@@ -1,5 +1,5 @@
 // Russian companion to the Esperanto passages in course.js.
-import { reading } from "./course.js?v=mc7";
+import { reading } from "./course.js?v=mc8";
 
 export const units = ["Первые шаги", "Повседневная жизнь", "Новые горизонты"];
 export const grammar = {
@@ -676,6 +676,7 @@ export const strings = {
   "Reread lesson": "Перечитать урок",
   "Continue lesson": "Продолжить урок",
   "Start lesson": "Начать урок",
+  Completed: "Пройден",
   "Course lessons": "Уроки",
   "Choose a unit": "Выбрать раздел",
   "Vocabulary review": "Повторение слов",
