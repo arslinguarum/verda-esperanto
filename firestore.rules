@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Each learner reads, writes and deletes only their own document.
+    match /progress/{uid} {
+      function owner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+      allow get, delete: if owner();
+      allow create, update: if owner()
+        && request.resource.data.keys().hasOnly(['id', 'progress', 'updated'])
+        && request.resource.data.keys().hasAll(['id', 'progress', 'updated'])
+        && request.resource.data.id is string
+        && request.resource.data.id.size() <= 64
+        && request.resource.data.progress is string
+        && request.resource.data.progress.size() <= 400000
+        && request.resource.data.updated == request.time;
+    }
+  }
+}

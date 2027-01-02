@@ -12,7 +12,7 @@ From the project root, start a static HTTP server with Python 3.
 python3 -m http.server 3000 --bind 127.0.0.1 --directory dist
 ```
 
-Visit [localhost:3000](http://localhost:3000). The editable source, fonts and recordings are in `dist/`. To host your own copy, publish that directory as a static site. The app runs without a build, account, API keys or a database. Progress stays in each browser. Export a backup before changing devices or domains.
+Visit [localhost:3000](http://localhost:3000). The editable source, fonts and recordings are in `dist/`. To host your own copy, publish that directory as a static site. The app runs without a build, account, API keys or a database. Unless [optional accounts](docs/accounts.md) are set up, progress stays in each browser. Export a backup before changing devices or domains.
 
 ## Languages
 
@@ -37,7 +37,7 @@ See [Contributing](CONTRIBUTING.md) for instructions on updating vocabulary, tra
 
 Following the [T3 Code project guidance](https://github.com/pingdotgg/t3code/blob/main/AGENTS.md) on simple systems and testing the main workflow, the browser handles navigation and playback. The scheduling logic is a separate module with explicit time inputs. Course data and the glossary live in separate modules. Only trusted, author-supplied course strings are used in HTML templates. User search text stays in the input value.
 
-`dist/study.js` implements a four-rating scheduler inspired by spaced flashcard systems. It uses learning steps and a per-card ease factor, with a one-minute retry on a lapse. It does not implement Anki sync or FSRS. The app stores progress in browser local storage under `verda.v1`. Words that have left the course are skipped. Progress that can’t be read is set aside under `verda.v1.rescue` and can be downloaded from Backup and restore. Open tabs pick up each other’s changes. A study session counts time on reading, vocabulary and active review screens while visible and recently used. Daily goals use the device’s local calendar.
+`dist/study.js` implements a four-rating scheduler inspired by spaced flashcard systems. It uses learning steps and a per-card ease factor, with a one-minute retry on a lapse. It does not implement Anki sync or FSRS. The app stores progress in browser local storage under `verda.v1`. Words that have left the course are skipped. Progress that can’t be read is set aside under `verda.v1.rescue` and can be downloaded from Backup and restore. Open tabs pick up each other’s changes. A study session counts time on reading, vocabulary and active review screens while visible and recently used. Daily goals use the device’s local calendar. `dist/vendor/` holds parts of the Firebase SDK under the Apache License 2.0, used only for optional accounts.
 
 ## General dictionary
 

@@ -4,10 +4,13 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "test": "node course.test.mjs && node checks/interaction.mjs en && node checks/interaction.mjs es && node checks/interaction.mjs fr && node checks/interaction.mjs ru && node checks/recovery.mjs",
+    "test": "node course.test.mjs && node account.test.mjs && node checks/interaction.mjs en && node checks/interaction.mjs es && node checks/interaction.mjs fr && node checks/interaction.mjs ru && node checks/recovery.mjs",
+    "firebase": "esbuild scripts/firebase-entry.mjs --bundle --minify --format=esm --target=es2022 --legal-comments=none --outfile=dist/vendor/firebase.js",
     "audio": "node scripts/audio.mjs"
   },
   "devDependencies": {
+    "esbuild": "0.28.2",
+    "firebase": "13.5.1",
     "jsdom": "31.3.0"
   }
 }
