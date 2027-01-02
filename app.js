@@ -1,7 +1,7 @@
-import { validateState, download, parseBackup, saveFile } from "./backup.js?v=mc6";
-import { wordsIn } from "./course.js?v=mc6";
-import { entryWords, formsOf, head } from "./families.js?v=mc6";
-import { display, dictionaryLink, isName, lemma } from "./lexicon.js?v=mc6";
+import { validateState, download, parseBackup, saveFile } from "./backup.js?v=mc7";
+import { wordsIn } from "./course.js?v=mc7";
+import { entryWords, formsOf, head } from "./families.js?v=mc7";
+import { display, dictionaryLink, isName, lemma } from "./lexicon.js?v=mc7";
 import {
   t,
   lang,
@@ -16,9 +16,14 @@ import {
   letters,
   matchesWord,
   searchText,
-} from "./language.js?v=mc6";
-import { practice, isCorrect, choiceOrder } from "./practice.js?v=mc6";
-import { createPlayer } from "./playback.js?v=mc6";
+} from "./language.js?v=mc7";
+import {
+  entries,
+  loadDictionary,
+  searchDictionary,
+} from "./dictionary.js?v=mc7";
+import { practice, isCorrect, choiceOrder } from "./practice.js?v=mc7";
+import { createPlayer } from "./playback.js?v=mc7";
 import {
   initialState,
   newCard,
@@ -29,7 +34,7 @@ import {
   schedule,
   minute,
   day,
-} from "./study.js?v=mc6";
+} from "./study.js?v=mc7";
 
 const $ = (selector) => document.querySelector(selector);
 const main = $("main"),
@@ -421,7 +426,8 @@ function wordInfo(w) {
   return `<div class="definition"><small>${labels[status(w)]}</small><h2 lang="eo">${display(w)} ${listen(w)}</h2><p>${glossary[w]}</p>
  ${lemma(w) !== display(w) ? `<p class="muted">${t("Base form")} · ${lemma(w)}</p>` : ""}
  ${forms.length > 1 ? `<p class="muted">${t("Forms in the course")} · <span lang="eo">${forms.join(", ")}</span></p>` : ""}
- ${isName(w) ? "" : link(dictionaryLink(w), t("English Wiktionary"))}
+ ${isName(w) ? "" : click("find:" + lemma(w), icon("search", 16) + t("Look up in the dictionary"), "external")}
+ ${isName(w) || lang !== "en" ? "" : link(dictionaryLink(w), t("English Wiktionary"))}
  <div class="stack">${click("card:" + w, icon(saved ? "minus" : "plus", 18) + (saved ? t("Remove from review") : t("Add to review")), saved ? "outline" : "primary")}
  ${click("known:" + w, icon(known ? "rotate-ccw" : "check", 18) + (known ? t("Mark as new") : t("Mark as known")), "outline")}</div></div>`;
 }
@@ -444,10 +450,12 @@ function wordModal(w) {
   );
 }
 function vocabulary() {
-  main.innerHTML = `<div class="heading"><h1>${t("Vocabulary")}</h1><p>${t("Explore the course dictionary or choose words to review.")}</p></div>
+  main.innerHTML = `<div class="heading"><h1>${t("Vocabulary")}</h1><p>${t("Choose course words to review, or look up any word in the general dictionary.")}</p></div>
  <div class="box vocabulary"><label class="search">${icon("search")}<input type="search" aria-label="${t("Search words")}" placeholder="${t("Search Esperanto or English…")}"></label>
- <div class="filters">${["All", "New", "Learning", "Known"].map((f) => click("filter:" + f, labels[f] + " · " + (f === "All" ? entryWords.length : entryWords.filter((w) => status(w) === f).length), f === filter ? "chosen" : "")).join("")}</div><div id="results"></div></div>`;
+ <div class="filters">${["All", "New", "Learning", "Known"].map((f) => click("filter:" + f, labels[f] + " · " + (f === "All" ? entryWords.length : entryWords.filter((w) => status(w) === f).length), f === filter ? "chosen" : "")).join("")}</div><div id="results"></div><div id="general"></div></div>`;
   $("input").value = query;
+  // Start the download early, so results are ready sooner.
+  $("input").onfocus = () => loadDictionary().catch(() => {});
   $("input").oninput = (e) => {
     query = e.target.value;
     showResults();
@@ -462,8 +470,10 @@ function showResults() {
       (formsOf(w).some((form) => matchesWord(form, search)) ||
         searchText(lemma(w)).includes(searchText(search))),
   );
+  const general = search.length > 1;
   $("#results").innerHTML =
-    filtered
+    (general && filtered.length ? `<h2>${t("In the course")}</h2>` : "") +
+    (filtered
       .map(
         (
           w,
@@ -471,7 +481,46 @@ function showResults() {
  ${click("card:" + w, icon(state.cards[w] ? "check" : "plus", 19), "subtle", state.cards[w] ? t("Remove from review") : t("Add to review"))}</div>`,
       )
       .join("") ||
-    `<p class="empty">${search ? t("No matching words.") : t("No words in this group yet.")}</p>`;
+    (general ? "" : `<p class="empty">${search ? t("No matching words.") : t("No words in this group yet.")}</p>`));
+  showGeneral();
+}
+// Dictionary text comes from outside the project, so it is always escaped.
+const escape = (text) =>
+  text.replace(/[&<>"]/g, (char) => `&#${char.charCodeAt(0)};`);
+const shown = 40;
+// Only Spanish has generated translations.
+const generatedLabel = "Traducción generada por IA";
+function showGeneral() {
+  const box = $("#general");
+  if (!box) return;
+  const title = `<h2>${t("General dictionary")}</h2>`;
+  if (query.trim().length < 2) {
+    box.innerHTML = "";
+    return;
+  }
+  if (!entries) {
+    box.innerHTML = title + `<p class="muted">${t("Loading the dictionary…")}</p>`;
+    loadDictionary().then(showGeneral, () => {
+      if (box.isConnected && query.trim().length > 1)
+        box.innerHTML =
+          title +
+          `<p class="muted">${t("Couldn’t load the dictionary.")}</p>${click("retry", icon("rotate-ccw", 16) + t("Load again"), "outline")}`;
+    });
+    return;
+  }
+  const found = searchDictionary(entries, query);
+  box.innerHTML =
+    title +
+    (found
+      .slice(0, shown)
+      .map(
+        ({ word, meaning, generated, link: url }) =>
+          `<div class="term"><strong lang="eo">${escape(word)}</strong><span>${meaning ? escape(meaning) : `<i>${t("No translation yet. The link has a definition in Esperanto.")}</i>`}${generated ? `<small>${generatedLabel}</small>` : ""}</span>${url ? `<a class="subtle" href="${escape(url)}" target="_blank" rel="noreferrer" aria-label="${t("Full entry")} · ${escape(word)}" title="${t("Full entry")}">${icon("external-link", 17)}</a>` : ""}</div>`,
+      )
+      .join("") || `<p class="empty">${t("No matching words.")}</p>`) +
+    (found.length > shown
+      ? `<p class="muted">${t("There are more results. Keep typing to narrow them down.")}</p>`
+      : "");
 }
 function review() {
   const due = currentDue();
@@ -529,12 +578,19 @@ function showModal(contents) {
   modal.setAttribute("aria-labelledby", title.id);
   if (!modal.open) modal.showModal();
 }
+// Only these two languages have a second source, so each names its own.
+const supplement =
+  {
+    en: `<p>ESPDIC by Paul Denisowski adds more English words, under CC BY 3.0. ${link("http://www.denisowski.org/Esperanto/ESPDIC/espdic_readme.html", "ESPDIC")}</p>`,
+    es: `<p>El Wikcionario en español completa algunas palabras, con licencia CC BY-SA 4.0. ${link("https://es.wiktionary.org/wiki/Categor%C3%ADa:Esperanto", "Wikcionario")}</p><p>Unas 5.900 palabras más llevan la marca «${generatedLabel}». Las tradujo Claude, un modelo de Anthropic, a partir del esperanto y de las traducciones al inglés y al francés de Reta Vortaro. Solo se revisó una muestra, así que pueden tener errores. ${link("https://github.com/arslinguarum/verda-esperanto/issues", "Avisar de un error")}</p>`,
+  }[lang] ?? "";
 function sources() {
   showModal(`<h2>${t("Course resources")}</h2>
  <p>${t("Verda’s original stories and exercises draw on these guides. Each lesson links to its grammar topic.")}</p>
  <h3>${t("Grammar")}</h3>${link(grammarLink(), "Lernu! · " + t("Esperanto grammar"))}<p>${t("Bertilo Wennergren’s guide informs our lessons on pronunciation, endings, agreement and questions.")}</p>
  <h3>${t("Readings")}</h3>${link("https://www.gutenberg.org/ebooks/7787", "A Complete Grammar of Esperanto")}<p>${t("Ivy Kellerman Reed’s graded readings inspired the descriptions of homes, gardens and everyday scenes.")}</p>
- <h3>${t("Vocabulary")}</h3>${link("https://en.wiktionary.org/wiki/Appendix:Basic_Esperanto_glossary", "English Wiktionary · Basic Esperanto glossary")}<p>${t("Greetings and common phrases were checked against the glossary by Wiktionary contributors. See")} ${link("https://creativecommons.org/licenses/by-sa/4.0/", "CC BY-SA 4.0")}. ${t("Each word has a dictionary lookup link.")}</p>
+ <h3>${t("Vocabulary")}</h3>${link("https://en.wiktionary.org/wiki/Appendix:Basic_Esperanto_glossary", "English Wiktionary · Basic Esperanto glossary")}<p>${t("Greetings and common phrases were checked against the glossary by Wiktionary contributors. See")} ${link("https://creativecommons.org/licenses/by-sa/4.0/", "CC BY-SA 4.0")}. </p>
+ <p>${t("The general dictionary uses translations by the volunteers of Reta Vortaro, under the GPL 2.0 license.")} ${link("https://reta-vortaro.de/", "Reta Vortaro")}</p>${supplement}
  <h3>${t("Pronunciation")}</h3><p>${t("Voĉo reads the lessons and words using MC Speech, a Polish neural voice adapted for Esperanto. Some sounds, especially h and ĥ, may sound alike.")}</p>`);
 }
 let pendingImport = null;
@@ -675,6 +731,19 @@ document.addEventListener("click", (e) => {
       break;
     case "close":
       modal.close();
+      break;
+    case "find":
+      query = arg;
+      filter = "All";
+      if (page === "vocabulary") {
+        modal.close();
+        vocabulary();
+        window.scrollTo(0, 0);
+      } else location.hash = "vocabulary";
+      break;
+    case "retry":
+      showGeneral();
+      refocus('input[type="search"]');
       break;
     case "word":
       if (page === "lesson") {
