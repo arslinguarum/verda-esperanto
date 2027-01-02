@@ -1,5 +1,5 @@
-import { words } from "./course.js?v=mc6";
-import { lemma } from "./lexicon.js?v=mc6";
+import { words } from "./course.js?v=mc7";
+import { lemma } from "./lexicon.js?v=mc7";
 
 // Kien and tien have their own meaning and lesson, so they stay separate.
 const family = (w) => (["kien", "tien"].includes(w) ? w : lemma(w));

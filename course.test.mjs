@@ -77,6 +77,7 @@ import {
   choiceOrder,
 } from "./dist/practice.js";
 import { validateState, parseBackup } from "./dist/backup.js";
+import { prepare, searchDictionary } from "./dist/dictionary.js";
 import { companions, matchesWord, searchText } from "./dist/language.js";
 
 test("every language covers the lessons, vocabulary, letters and interface", () => {
@@ -150,6 +151,49 @@ test("dictation accepts Esperanto x-system spelling, and search finds translatio
   assert.ok(matchesWord("loĝas", "live"));
   assert.ok(!isCorrect(0, "saluto"));
   assert.equal(searchText("Йод, ёлка, l’été"), searchText("иод, елка, l'ete"));
+});
+test("the general dictionary finds words both ways and never mixes languages", () => {
+  const load = (name) =>
+    prepare(JSON.parse(fs.readFileSync(`dist/dictionary/${name}.json`, "utf8")));
+  const first = (list, query) => searchDictionary(list, query)[0]?.word;
+  for (const [code, house, minimum] of [
+    ["en", "house", 25000], ["es", "casa", 15000],
+    ["fr", "maison", 29000], ["ru", "дом", 20000],
+  ]) {
+    const list = load(code);
+    assert.ok(list.filter((e) => e.meaning).length > minimum, code);
+    assert.equal(first(list, house), "domo", code);
+    assert.equal(first(list, "hundojn"), "hundo", code);
+    assert.equal(first(list, "kuris"), "kuri", code);
+    assert.equal(first(list, "sxipo"), "ŝipo", code);
+    assert.deepEqual(searchDictionary(list, "x"), []);
+    for (const { word, meaning, link } of list) {
+      assert.ok(word && /^https:\/\/reta-vortaro\.de\/revo\/art\/\w+\.html$/.test(link), word);
+      assert.doesNotMatch(word + meaning, /<\w|&\w+;|\n/);
+    }
+    const cyrillic = list.filter((e) => /\p{Script=Cyrillic}/u.test(e.meaning)).length;
+    if (code === "ru") assert.ok(cyrillic > 20000);
+    else assert.ok(cyrillic < 5, code + cyrillic);
+  }
+  const spanish = load("es");
+  assert.equal(first(spanish, "año"), "jaro");
+  assert.equal(first(spanish, "corazon"), "koro");
+  assert.equal(first(load("fr"), "fenetre"), "fenestro");
+  assert.equal(first(load("es-wiktionary"), "sana"), "sana");
+  assert.equal(first(load("en-espdic"), "cobweb"), "aranereto");
+  // A generated translation never covers or outranks one written by a person.
+  assert.ok(spanish.every((e) => e.meaning && !e.generated));
+  const human = new Set([...spanish, ...load("es-wiktionary")].map((e) => e.word + "|" + e.link));
+  const rows = JSON.parse(fs.readFileSync("dist/dictionary/es-ai.json", "utf8"));
+  const ai = prepare(rows, true);
+  assert.ok(ai.length > 5800);
+  for (const { word, meaning, link, generated } of ai) {
+    assert.ok(word && meaning && generated && !human.has(word + "|" + link), word);
+    assert.doesNotMatch(word + meaning, /<\w|&\w+;|\n|\p{Script=Cyrillic}/u);
+  }
+  const both = searchDictionary([...ai, ...spanish], "triste");
+  assert.equal(both[0].generated, false);
+  assert.ok(both.some((e) => e.word === "trista" && e.generated));
 });
 test("backup round-trip, legacy migration and invalid import protection", () => {
   const state = initialState();
