@@ -1,8 +1,8 @@
-import * as course from "./course.js?v=mc7";
-import { glossary as glossaryEN } from "./lexicon.js?v=mc7";
-import * as es from "./spanish.js?v=mc7";
-import * as fr from "./french.js?v=mc7";
-import * as ru from "./russian.js?v=mc7";
+import * as course from "./course.js?v=mc8";
+import { glossary as glossaryEN } from "./lexicon.js?v=mc8";
+import * as es from "./spanish.js?v=mc8";
+import * as fr from "./french.js?v=mc8";
+import * as ru from "./russian.js?v=mc8";
 
 // English is the source text. Every other language has the same exports.
 export const companions = { es, fr, ru };

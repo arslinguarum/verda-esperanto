@@ -1,5 +1,5 @@
 // Spanish companion to the Esperanto passages in course.js.
-import { reading } from "./course.js?v=mc7";
+import { reading } from "./course.js?v=mc8";
 
 export const units = [
   "Primeros pasos",

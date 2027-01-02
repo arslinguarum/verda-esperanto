@@ -1,5 +1,5 @@
-import { lessons, wordsIn } from "./course.js?v=mc7";
-import { formsOf, head } from "./families.js?v=mc7";
+import { lessons, wordsIn } from "./course.js?v=mc8";
+import { formsOf, head } from "./families.js?v=mc8";
 
 const number = (value) => Number.isFinite(value) && value >= 0;
 const index = (n) => Number.isInteger(n) && n >= 0 && n < lessons.length;

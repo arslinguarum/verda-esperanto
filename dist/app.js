@@ -1,7 +1,7 @@
-import { validateState, download, parseBackup, saveFile } from "./backup.js?v=mc7";
-import { wordsIn } from "./course.js?v=mc7";
-import { entryWords, formsOf, head } from "./families.js?v=mc7";
-import { display, dictionaryLink, isName, lemma } from "./lexicon.js?v=mc7";
+import { validateState, download, parseBackup, saveFile } from "./backup.js?v=mc8";
+import { wordsIn } from "./course.js?v=mc8";
+import { entryWords, formsOf, head } from "./families.js?v=mc8";
+import { display, dictionaryLink, isName, lemma } from "./lexicon.js?v=mc8";
 import {
   t,
   lang,
@@ -16,14 +16,14 @@ import {
   letters,
   matchesWord,
   searchText,
-} from "./language.js?v=mc7";
+} from "./language.js?v=mc8";
 import {
   entries,
   loadDictionary,
   searchDictionary,
-} from "./dictionary.js?v=mc7";
-import { practice, isCorrect, choiceOrder } from "./practice.js?v=mc7";
-import { createPlayer } from "./playback.js?v=mc7";
+} from "./dictionary.js?v=mc8";
+import { practice, isCorrect, choiceOrder } from "./practice.js?v=mc8";
+import { createPlayer } from "./playback.js?v=mc8";
 import {
   initialState,
   newCard,
@@ -34,7 +34,7 @@ import {
   schedule,
   minute,
   day,
-} from "./study.js?v=mc7";
+} from "./study.js?v=mc8";
 
 const $ = (selector) => document.querySelector(selector);
 const main = $("main"),

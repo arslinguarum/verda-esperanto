@@ -1,5 +1,5 @@
 // The general dictionary. Each language loads only its own file, on demand.
-import { lang, searchText } from "./language.js?v=mc7";
+import { lang, searchText } from "./language.js?v=mc8";
 
 const files =
   { en: ["en", "en-espdic"], es: ["es", "es-wiktionary", "es-ai"] }[lang] ?? [lang];
@@ -8,7 +8,7 @@ export let entries = null;
 export function loadDictionary() {
   loading ??= Promise.all(
     files.map(async (name) => {
-      const response = await fetch(`dictionary/${name}.json?v=mc7`);
+      const response = await fetch(`dictionary/${name}.json?v=mc8`);
       if (!response.ok) throw Error(response.status);
       return prepare(await response.json(), name.endsWith("-ai"));
     }),
